@@ -1,10 +1,8 @@
-package ru.namibios.lineage.l2on_market_analysis;
+package ru.namibios.lineage.l2on_market_analysis.utils;
 
 public final class CalendarUtils {
 
-    private CalendarUtils() {
-
-    }
+    private CalendarUtils() {}
 
     public static int getHourFromHHMM(String val) {
         var endIndex = val.indexOf(':');

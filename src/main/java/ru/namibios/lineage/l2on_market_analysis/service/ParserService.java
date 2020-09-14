@@ -1,9 +1,9 @@
 package ru.namibios.lineage.l2on_market_analysis.service;
 
-import ru.namibios.lineage.l2on_market_analysis.CalendarUtils;
 import ru.namibios.lineage.l2on_market_analysis.model.Data;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onMarketItem;
 import ru.namibios.lineage.l2on_market_analysis.model.Request;
+import ru.namibios.lineage.l2on_market_analysis.utils.CalendarUtils;
 
 import java.io.IOException;
 import java.sql.Timestamp;
@@ -138,6 +138,7 @@ public class ParserService {
 
             val = val.replaceAll("вчера|,|\\s", "");
 
+            SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm");
             int hour = CalendarUtils.getHourFromHHMM(val);
             int min = CalendarUtils.getMinuteFromHHMM(val);
 

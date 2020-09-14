@@ -35,7 +35,6 @@ public class RequestDataController {
 
             ParserService parserService = new ParserService();
             raw.add(parserService.processing(request));
-
         }
 
         System.out.println("обработано " + raw.size());
