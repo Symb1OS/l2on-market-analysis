@@ -12,6 +12,8 @@ public class L2onMarketItem {
 
     private boolean isStackable;
 
+    private boolean isEnchantable;
+
     private Timestamp requestTime;
 
     private List<Data> sale = new ArrayList<>();
@@ -28,6 +30,14 @@ public class L2onMarketItem {
 
     public List<Data> getSale() {
         return sale;
+    }
+
+    public boolean isEnchantable() {
+        return isEnchantable;
+    }
+
+    public void setEnchantable(boolean enchantable) {
+        isEnchantable = enchantable;
     }
 
     public List<Data> getBuy() {
@@ -72,6 +82,7 @@ public class L2onMarketItem {
                 "id=" + id +
                 ", world=" + world +
                 ", isStackable=" + isStackable +
+                ", isEnchantable=" + isEnchantable +
                 ", requestTime=" + requestTime +
                 ", sale=" + sale +
                 ", buy=" + buy +

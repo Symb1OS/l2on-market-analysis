@@ -2,11 +2,21 @@ package ru.namibios.lineage.l2on_market_analysis.model;
 
 public class Request {
 
+    public Request() {
+    }
+
+    public Request(int entity, int world) {
+        this.entity = entity;
+        this.world = world;
+    }
+
+    public Request(int entity) {
+        this.entity = entity;
+    }
+
     private int entity;
 
     private int world;
-
-    private boolean isStackable;
 
     public int getEntity() {
         return entity;
@@ -24,20 +34,11 @@ public class Request {
         this.world = world;
     }
 
-    public boolean isStackable() {
-        return isStackable;
-    }
-
-    public void setStackable(boolean stackable) {
-        isStackable = stackable;
-    }
-
     @Override
     public String toString() {
         return "Request{" +
                 "entity=" + entity +
                 ", world=" + world +
-                ", isStackable=" + isStackable +
                 '}';
     }
 

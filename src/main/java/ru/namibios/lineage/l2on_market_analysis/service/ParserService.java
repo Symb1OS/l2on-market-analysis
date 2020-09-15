@@ -1,6 +1,7 @@
 package ru.namibios.lineage.l2on_market_analysis.service;
 
 import ru.namibios.lineage.l2on_market_analysis.model.Data;
+import ru.namibios.lineage.l2on_market_analysis.model.L2onItem;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onMarketItem;
 import ru.namibios.lineage.l2on_market_analysis.model.Request;
 import ru.namibios.lineage.l2on_market_analysis.utils.CalendarUtils;
@@ -15,7 +16,7 @@ import java.util.Map;
 
 public class ParserService {
 
-    public L2onMarketItem processing(Request request){
+    public L2onMarketItem getMarketItem(Request request){
 
         L2onMarketItem l2on = new L2onMarketItem();
 
@@ -30,14 +31,19 @@ public class ParserService {
             l2on.setRequestTime(timestamp);
 
             System.out.println("парсим цены на продажу..");
-            for (Map<String, String> saleItem : parser.getSaleItems()) {
-                Data data = getData(request, saleItem);
+            var saleItems = parser.getSaleItems();
+
+            l2on.setStackable(Boolean.parseBoolean(saleItems.get(0).get("stackable")));
+            l2on.setEnchantable(Boolean.parseBoolean(saleItems.get(0).get("enchantable")));
+
+            for (Map<String, String> saleItem : saleItems) {
+                Data data = getData(l2on.isStackable(), saleItem);
                 l2on.addSale(data);
             }
 
             System.out.println("парсим цены на покупку..");
             for (Map<String, String> buyItem : parser.getBuyItems()) {
-                Data data = getData(request, buyItem);
+                Data data = getData(l2on.isStackable(), buyItem);
                 l2on.addBuy(data);
             }
 
@@ -48,16 +54,34 @@ public class ParserService {
         return l2on;
     }
 
-    private Data getData(Request request, Map<String, String> dataItem) {
+    public L2onItem getItem(Request request) {
+
+        try {
+
+            Parser parser = new Parser(request, "items");
+            var item = parser.getItem();
+
+            L2onItem l2onItem = new L2onItem();
+            l2onItem.setId((Integer) item.get("id"));
+            l2onItem.setName((String) item.get("name"));
+
+            return l2onItem;
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+    private Data getData(boolean isStackable, Map<String, String> dataItem) {
 
         String price = dataItem.get("price");
         String mod = dataItem.get("mod");
         String time = dataItem.get("time");
 
         Data data = new Data();
-        data.setStackable(request.isStackable());
-
-        if (request.isStackable()) {
+        if (isStackable) {
 
             data.setPrice(parsePrice(price));
             data.setTime(parseTime(time));

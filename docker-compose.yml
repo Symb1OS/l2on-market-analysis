@@ -11,9 +11,11 @@ services:
       - "3306:3306"
     environment:
       - MYSQL_ROOT_PASSWORD=pa55word
+    volumes:
+      - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf
 
   grafana:
-    image: grafana:grafana
+    image: grafana/grafana
     hostname: grafana
     container_name: grafana
     restart: always

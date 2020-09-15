@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-import ru.namibios.lineage.l2on_market_analysis.model.Data;
+import ru.namibios.lineage.l2on_market_analysis.model.L2onItem;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onMarketItem;
 import ru.namibios.lineage.l2on_market_analysis.model.Request;
 
@@ -27,7 +27,6 @@ public class Dao {
             var request = new Request();
             request.setEntity(resultSet.getInt("ENTITY_ID"));
             request.setWorld(resultSet.getInt("WORLD_ID"));
-            request.setStackable(resultSet.getBoolean("STACKABLE"));
 
             return request;
 
@@ -111,5 +110,11 @@ public class Dao {
             System.out.println("сохранено " + ok + " из " + buy.size());
         }
 
+    }
+
+
+    private static final String SQL_INSERT_ITEM = "INSERT INTO market_analysis.L2_ITEM VALUES(?,?)";
+    public void insertItem(L2onItem l2onItem) {
+        jdbcTemplate.update(SQL_INSERT_ITEM, l2onItem.getId(), l2onItem.getName());
     }
 }
