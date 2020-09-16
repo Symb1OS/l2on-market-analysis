@@ -1,4 +1,3 @@
-drop database market_analysis;
 CREATE DATABASE market_analysis;
 
 USE market_analysis;

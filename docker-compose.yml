@@ -13,6 +13,7 @@ services:
       - MYSQL_ROOT_PASSWORD=pa55word
     volumes:
       - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
 
   grafana:
     image: grafana/grafana
