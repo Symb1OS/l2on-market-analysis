@@ -14,7 +14,6 @@ import ru.namibios.lineage.l2on_market_analysis.service.MarketService;
 import ru.namibios.lineage.l2on_market_analysis.service.RequestService;
 import ru.namibios.lineage.l2on_market_analysis.service.parse.ParserProcessor;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -36,33 +35,11 @@ public class RequestDataController {
 
         System.out.println("запрашиваем рыночную стоимость всех известных итемов..");
 
-        List<L2onMarketItem> raw = new ArrayList<>();
-
         var requests = requestService.getRequest();
 
         List<L2onItem> l2onItems = itemService.getItems(requests);
 
-        if (requests.size() != l2onItems.size()) {
-            System.err.println("в запросе есть неизвестные итемы");
-        }
-
-        for (Request request : requests) {
-            System.out.println("обработка " + request);
-
-            for (L2onItem l2onItem : l2onItems) {
-                if (request.getEntity() == l2onItem.getId()) {
-
-                    if (!l2onItem.isPresent()) {
-                        System.err.println("нет данных " + l2onItem);
-                        continue;
-                    }
-
-                    ParserProcessor parserService = new ParserProcessor();
-                    var marketItem = parserService.mapMarketItem(request, l2onItem);
-                    raw.add(marketItem);
-                }
-            }
-        }
+        List<L2onMarketItem> raw = marketService.getMarketItems(requests, l2onItems);
 
         marketService.saveMarketItems(raw);
 
@@ -72,7 +49,7 @@ public class RequestDataController {
     }
 
     @RequestMapping("/items")
-    public void items(@RequestParam int start, @RequestParam int limit, @RequestParam int world) {
+    public @ResponseBody ResponseEntity items(@RequestParam int start, @RequestParam int limit, @RequestParam int world) {
 
         // max 94025
         System.out.println("запрос на парсинг итемов");
@@ -99,6 +76,7 @@ public class RequestDataController {
 
         }
 
+        return ResponseEntity.ok().build();
     }
 
 }
