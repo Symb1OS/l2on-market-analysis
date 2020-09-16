@@ -10,15 +10,21 @@ public class L2onMarketItem {
 
     private int world;
 
-    private boolean isStackable;
-
-    private boolean isEnchantable;
-
     private Timestamp requestTime;
 
     private List<Data> sale = new ArrayList<>();
 
     private List<Data> buy = new ArrayList<>();;
+
+    private L2onItem l2onItem;
+
+    public L2onItem getL2onItem() {
+        return l2onItem;
+    }
+
+    public void setL2onItem(L2onItem l2onItem) {
+        this.l2onItem = l2onItem;
+    }
 
     public boolean addSale(Data data) {
         return sale.add(data);
@@ -30,14 +36,6 @@ public class L2onMarketItem {
 
     public List<Data> getSale() {
         return sale;
-    }
-
-    public boolean isEnchantable() {
-        return isEnchantable;
-    }
-
-    public void setEnchantable(boolean enchantable) {
-        isEnchantable = enchantable;
     }
 
     public List<Data> getBuy() {
@@ -60,14 +58,6 @@ public class L2onMarketItem {
         this.world = world;
     }
 
-    public boolean isStackable() {
-        return isStackable;
-    }
-
-    public void setStackable(boolean stackable) {
-        isStackable = stackable;
-    }
-
     public Timestamp getRequestTime() {
         return requestTime;
     }
@@ -81,11 +71,10 @@ public class L2onMarketItem {
         return "L2onMarketItem{" +
                 "id=" + id +
                 ", world=" + world +
-                ", isStackable=" + isStackable +
-                ", isEnchantable=" + isEnchantable +
                 ", requestTime=" + requestTime +
                 ", sale=" + sale +
                 ", buy=" + buy +
+                ", l2onItem=" + l2onItem +
                 '}';
     }
 }

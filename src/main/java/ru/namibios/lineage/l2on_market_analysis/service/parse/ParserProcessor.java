@@ -1,4 +1,4 @@
-package ru.namibios.lineage.l2on_market_analysis.service;
+package ru.namibios.lineage.l2on_market_analysis.service.parse;
 
 import ru.namibios.lineage.l2on_market_analysis.model.Data;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onItem;
@@ -12,11 +12,22 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 
-public class ParserService {
+public class ParserProcessor {
 
-    public L2onMarketItem getMarketItem(Request request){
+    private L2onParser.Extractor<Map<String, String>> marketExtractor = element -> {
+        var map = new HashMap<String, String>();
+
+        map.put("price", element.get(1).text());
+        map.put("mod", element.size() == 5 ? element.get(2).text() : "");
+        map.put("time", element.size() == 5 ? element.get(3).text() : element.get(2).text());
+
+        return map;
+    };
+
+    public L2onMarketItem mapMarketItem(Request request, L2onItem l2onItem){
 
         L2onMarketItem l2on = new L2onMarketItem();
 
@@ -24,26 +35,24 @@ public class ParserService {
 
         try {
 
-            Parser parser = new Parser(request);
+            L2onParser parser = new L2onParser(request, L2onParser.Type.MARKET);
 
             l2on.setId(request.getEntity());
             l2on.setWorld(request.getWorld());
             l2on.setRequestTime(timestamp);
+            l2on.setL2onItem(l2onItem);
 
             System.out.println("парсим цены на продажу..");
-            var saleItems = parser.getSaleItems();
-
-            l2on.setStackable(Boolean.parseBoolean(saleItems.get(0).get("stackable")));
-            l2on.setEnchantable(Boolean.parseBoolean(saleItems.get(0).get("enchantable")));
-
-            for (Map<String, String> saleItem : saleItems) {
-                Data data = getData(l2on.isStackable(), saleItem);
+            var groupSell = parser.getTable("group_sell", marketExtractor);
+            for (Map<String, String> saleItem : groupSell) {
+                Data data = getData(l2on.getL2onItem().isStackable(), saleItem);
                 l2on.addSale(data);
             }
 
             System.out.println("парсим цены на покупку..");
-            for (Map<String, String> buyItem : parser.getBuyItems()) {
-                Data data = getData(l2on.isStackable(), buyItem);
+            var groupBuy = parser.getTable("group_buy", marketExtractor);
+            for (Map<String, String> buyItem :groupBuy) {
+                Data data = getData(l2on.getL2onItem().isStackable(), buyItem);
                 l2on.addBuy(data);
             }
 
@@ -54,16 +63,23 @@ public class ParserService {
         return l2on;
     }
 
-    public L2onItem getItem(Request request) {
+    public L2onItem mapItem(Request request) {
 
         try {
 
-            Parser parser = new Parser(request, "items");
+            L2onParser parser = new L2onParser(request, L2onParser.Type.ITEMS);
             var item = parser.getItem();
 
             L2onItem l2onItem = new L2onItem();
             l2onItem.setId((Integer) item.get("id"));
             l2onItem.setName((String) item.get("name"));
+
+            parser = new L2onParser(request, L2onParser.Type.MARKET);
+            var itemProperty = parser.getItemProperty();
+
+            l2onItem.setPresent((boolean) itemProperty.get("present"));
+            l2onItem.setEnchantable((boolean) itemProperty.get("enchantable"));
+            l2onItem.setStackable((boolean) itemProperty.get("stackable"));
 
             return l2onItem;
 
@@ -162,7 +178,6 @@ public class ParserService {
 
             val = val.replaceAll("вчера|,|\\s", "");
 
-            SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm");
             int hour = CalendarUtils.getHourFromHHMM(val);
             int min = CalendarUtils.getMinuteFromHHMM(val);
 

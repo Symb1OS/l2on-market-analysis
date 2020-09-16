@@ -11,7 +11,9 @@ import ru.namibios.lineage.l2on_market_analysis.model.Request;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Repository
 public class Dao {
@@ -25,7 +27,7 @@ public class Dao {
         return jdbcTemplate.query(SQL_REQUESTS, (resultSet, i) -> {
 
             var request = new Request();
-            request.setEntity(resultSet.getInt("ENTITY_ID"));
+            request.setEntity(resultSet.getInt("L2_ITEM_ID"));
             request.setWorld(resultSet.getInt("WORLD_ID"));
 
             return request;
@@ -52,7 +54,7 @@ public class Dao {
                     preparedStatement.setString(4, "S");
                     preparedStatement.setInt(5, data.getPrice());
 
-                    if (item.isStackable()) {
+                    if (item.getL2onItem().isStackable()) {
                         preparedStatement.setInt(6, data.getCount());
                     } else {
                         preparedStatement.setInt(6, data.getModification());
@@ -87,7 +89,7 @@ public class Dao {
                     preparedStatement.setString(4, "B");
                     preparedStatement.setInt(5, data.getPrice());
 
-                    if (item.isStackable()) {
+                    if (item.getL2onItem().isStackable()) {
                         preparedStatement.setInt(6, data.getCount());
                     } else {
                         preparedStatement.setInt(6, 0);
@@ -113,8 +115,31 @@ public class Dao {
     }
 
 
-    private static final String SQL_INSERT_ITEM = "INSERT INTO market_analysis.L2_ITEM VALUES(?,?)";
+    private static final String SQL_INSERT_ITEM = "INSERT INTO market_analysis.L2_ITEM VALUES(?,?,?,?,?)";
     public void insertItem(L2onItem l2onItem) {
-        jdbcTemplate.update(SQL_INSERT_ITEM, l2onItem.getId(), l2onItem.getName());
+
+        jdbcTemplate.update(SQL_INSERT_ITEM, l2onItem.getId(), l2onItem.getName(), l2onItem.isPresent(), l2onItem.isStackable(), l2onItem.isEnchantable());
     }
+
+    private static final String SQL_SELECT_ITEMS = "SELECT * FROM market_analysis.L2_ITEM WHERE ID IN (%s)";
+    public List<L2onItem> getItems(List<Request> list) {
+
+        var id = list.stream().map(Request::getEntity).collect(Collectors.toList());
+
+        return jdbcTemplate.query(
+                String.format(SQL_SELECT_ITEMS, String.join(",", Collections.nCopies(id.size(), "?"))), (resultSet, i) -> {
+
+            L2onItem l2onItem = new L2onItem();
+
+            l2onItem.setId(resultSet.getInt("ID"));
+            l2onItem.setName(resultSet.getString("NAME"));
+            l2onItem.setPresent(resultSet.getBoolean("PRESENT"));
+            l2onItem.setStackable(resultSet.getBoolean("STACKABLE"));
+            l2onItem.setEnchantable(resultSet.getBoolean("ENCHANTABLE"));
+
+            return l2onItem;
+
+        }, id.toArray());
+    }
+
 }

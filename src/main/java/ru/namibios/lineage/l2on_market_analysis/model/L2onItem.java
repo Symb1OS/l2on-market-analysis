@@ -6,6 +6,12 @@ public class L2onItem {
 
     private String name;
 
+    private boolean present;
+
+    private boolean stackable;
+
+    private boolean enchantable;
+
     public int getId() {
         return id;
     }
@@ -22,11 +28,38 @@ public class L2onItem {
         this.name = name;
     }
 
+    public boolean isPresent() {
+        return present;
+    }
+
+    public void setPresent(boolean present) {
+        this.present = present;
+    }
+
+    public boolean isStackable() {
+        return stackable;
+    }
+
+    public void setStackable(boolean stackable) {
+        this.stackable = stackable;
+    }
+
+    public boolean isEnchantable() {
+        return enchantable;
+    }
+
+    public void setEnchantable(boolean enchantable) {
+        this.enchantable = enchantable;
+    }
+
     @Override
     public String toString() {
         return "L2onItem{" +
                 "id=" + id +
                 ", name='" + name + '\'' +
+                ", present=" + present +
+                ", stackable=" + stackable +
+                ", enchantable=" + enchantable +
                 '}';
     }
 }
