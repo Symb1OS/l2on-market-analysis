@@ -45,7 +45,7 @@ public class RequestDataController {
 
         System.out.println("Обработано запросов " + raw.size());
 
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok("Обработано запросов " + raw.size());
     }
 
     @RequestMapping("/items")

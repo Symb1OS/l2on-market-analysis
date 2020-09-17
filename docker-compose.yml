@@ -3,7 +3,7 @@ version: '3'
 services:
 
   db:
-    image: mysql:5.6
+    image: mysql:5.7
     hostname: mysql
     container_name: mysql
     restart: always
@@ -13,7 +13,6 @@ services:
       - MYSQL_ROOT_PASSWORD=pa55word
     volumes:
       - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf
-      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
 
   grafana:
     image: grafana/grafana
