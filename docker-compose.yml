@@ -23,6 +23,8 @@ services:
       - db
     ports:
       - "3000:3000"
+    volumes:
+      - /opt/grafana:/var/lib/grafana
 
   l2on-market-analysis:
     build: ./

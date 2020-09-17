@@ -37,6 +37,10 @@ public class RequestDataController {
 
         var requests = requestService.getRequest();
 
+        if (requests.size() == 0) {
+            ResponseEntity.ok("Запросы отсутсвуют");
+        }
+
         List<L2onItem> l2onItems = itemService.getItems(requests);
 
         List<L2onMarketItem> raw = marketService.getMarketItems(requests, l2onItems);

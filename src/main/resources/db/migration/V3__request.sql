@@ -1,0 +1,3 @@
+use market_analysis;
+
+INSERT INTO REQUEST VALUES(DEFAULT, 8688, 3502);
