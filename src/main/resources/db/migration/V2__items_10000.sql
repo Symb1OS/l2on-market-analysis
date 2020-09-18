@@ -10000,5 +10000,3 @@ INSERT INTO L2_ITEM (ID, NAME, PRESENT, STACKABLE, ENCHANTABLE) VALUES (9997, '�
 INSERT INTO L2_ITEM (ID, NAME, PRESENT, STACKABLE, ENCHANTABLE) VALUES (9998, 'Зелье Воды', false, false, false);
 INSERT INTO L2_ITEM (ID, NAME, PRESENT, STACKABLE, ENCHANTABLE) VALUES (9999, 'Зелье Земли', false, false, false);
 INSERT INTO L2_ITEM (ID, NAME, PRESENT, STACKABLE, ENCHANTABLE) VALUES (10000, 'Зелье Ветра', false, false, false);
-INSERT INTO L2_ITEM (ID, NAME, PRESENT, STACKABLE, ENCHANTABLE) VALUES (49703, 'Браслет для Талисманов Ур. 4', true, false, false);
-INSERT INTO L2_ITEM (ID, NAME, PRESENT, STACKABLE, ENCHANTABLE) VALUES (93256, 'Улучшенный Свиток: Модифицировать Доспех Ранга A (Можно обменять)', true, false, true);
