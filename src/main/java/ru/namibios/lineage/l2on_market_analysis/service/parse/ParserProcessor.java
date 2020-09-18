@@ -126,12 +126,12 @@ public class ParserProcessor {
         }
     }
 
-    private int parseCount(String val) {
-        return Integer.parseInt(val);
+    private long parseCount(String val) {
+        return Long.parseLong(val.replaceAll("\\s", ""));
     }
 
-    private Integer parsePrice(String val) {
-        return Integer.parseInt(val.replaceAll("\\s", ""));
+    private long parsePrice(String val) {
+        return Long.parseLong(val.replaceAll("\\s", ""));
     }
 
 
@@ -188,17 +188,32 @@ public class ParserProcessor {
 
         } else {
 
-            SimpleDateFormat df = new SimpleDateFormat("dd MMMM, HH:mm");
+            SimpleDateFormat df;
+            if (val.split(" ").length == 3) {
+                df = new SimpleDateFormat("dd MMMM, HH:mm");
 
-            try {
+                try {
 
-                var year = instance.get(Calendar.YEAR);
+                    var year = instance.get(Calendar.YEAR);
 
-                instance.setTime(df.parse(val));
-                instance.set(Calendar.YEAR, year);
+                    instance.setTime(df.parse(val));
+                    instance.set(Calendar.YEAR, year);
 
-            } catch (ParseException e) {
-                e.printStackTrace();
+                } catch (ParseException e) {
+                    System.err.println(e.getMessage());
+                }
+
+            } else {
+
+                df = new SimpleDateFormat("dd MMMM yyyy, HH:mm");
+
+                try {
+
+                    instance.setTime(df.parse(val));
+
+                } catch (ParseException e) {
+                    System.err.println(e.getMessage());
+                }
             }
 
         }

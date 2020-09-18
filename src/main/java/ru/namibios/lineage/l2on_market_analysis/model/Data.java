@@ -4,21 +4,21 @@ import java.sql.Timestamp;
 
 public class Data {
 
-    private int price;
+    private long price;
 
     private Timestamp time;
 
     private boolean isStackable;
 
-    private int modification;
+    private long modification;
 
-    private int count;
+    private long count;
 
-    public int getPrice() {
+    public long getPrice() {
         return price;
     }
 
-    public void setPrice(int price) {
+    public void setPrice(long price) {
         this.price = price;
     }
 
@@ -38,19 +38,19 @@ public class Data {
         isStackable = stackable;
     }
 
-    public int getModification() {
+    public long getModification() {
         return modification;
     }
 
-    public void setModification(int modification) {
+    public void setModification(long modification) {
         this.modification = modification;
     }
 
-    public int getCount() {
+    public long getCount() {
         return count;
     }
 
-    public void setCount(int count) {
+    public void setCount(long count) {
         this.count = count;
     }
 

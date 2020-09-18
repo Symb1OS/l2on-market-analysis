@@ -82,10 +82,10 @@ public class L2onParser {
 
         Map<String, Object> map = new HashMap<>();
 
-        var group_buy = doc.getElementById("group_buy");
-        var group_sell = doc.getElementById("group_sell");
+        var groupBuy = doc.getElementById("group_buy");
+        var groupSell = doc.getElementById("group_sell");
 
-        if (group_buy == null && group_sell == null) {
+        if (groupBuy == null && groupSell == null) {
 
             map.put("present", false);
             map.put("enchantable", false);
@@ -95,7 +95,9 @@ public class L2onParser {
 
             map.put("present", true);
 
-            var table = group_sell.select("table").get(0);
+            var table = groupSell != null
+                    ? groupSell.select("table").get(0)
+                    : groupBuy.select("table").get(0);
 
             var header = table.select("th");
 

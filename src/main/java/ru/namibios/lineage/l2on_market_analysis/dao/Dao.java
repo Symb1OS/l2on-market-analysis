@@ -18,6 +18,8 @@ import java.util.stream.Collectors;
 @Repository
 public class Dao {
 
+    public static final String FORMAT_LOG = "id=%s, type=%s сохранено %s из %s";
+
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
@@ -52,12 +54,12 @@ public class Dao {
                     preparedStatement.setInt(2, item.getWorld());
                     preparedStatement.setTimestamp(3, item.getRequestTime());
                     preparedStatement.setString(4, "S");
-                    preparedStatement.setInt(5, data.getPrice());
+                    preparedStatement.setLong(5, data.getPrice());
 
                     if (item.getL2onItem().isStackable()) {
-                        preparedStatement.setInt(6, data.getCount());
+                        preparedStatement.setLong(6, data.getCount());
                     } else {
-                        preparedStatement.setInt(6, data.getModification());
+                        preparedStatement.setLong(6, data.getModification());
                     }
 
                     preparedStatement.setTimestamp(7, data.getTime());
@@ -73,7 +75,7 @@ public class Dao {
                     .filter(value -> value == 1)
                     .count();
 
-            System.out.println("сохранено " + ok + " из " + sale.size());
+            System.out.println(String.format(FORMAT_LOG, item.getId(), "Sale", ok, sale.size()));
 
             var buy = item.getBuy();
             code = jdbcTemplate.batchUpdate(SQL_INSERT_MARKET_ITEMS, new BatchPreparedStatementSetter() {
@@ -87,12 +89,12 @@ public class Dao {
                     preparedStatement.setInt(2, item.getWorld());
                     preparedStatement.setTimestamp(3, item.getRequestTime());
                     preparedStatement.setString(4, "B");
-                    preparedStatement.setInt(5, data.getPrice());
+                    preparedStatement.setLong(5, data.getPrice());
 
                     if (item.getL2onItem().isStackable()) {
-                        preparedStatement.setInt(6, data.getCount());
+                        preparedStatement.setLong(6, data.getCount());
                     } else {
-                        preparedStatement.setInt(6, 0);
+                        preparedStatement.setLong(6, 0);
                     }
 
                     preparedStatement.setTimestamp(7, data.getTime());
@@ -109,11 +111,10 @@ public class Dao {
                     .filter(value -> value == 1)
                     .count();
 
-            System.out.println("сохранено " + ok + " из " + buy.size());
+            System.out.println(String.format(FORMAT_LOG, item.getId(), "Buy", ok, sale.size()));
         }
 
     }
-
 
     private static final String SQL_INSERT_ITEM = "INSERT INTO market_analysis.L2_ITEM VALUES(?,?,?,?,?)";
     public void insertItem(L2onItem l2onItem) {
