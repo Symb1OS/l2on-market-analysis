@@ -55,7 +55,6 @@ public class RequestDataController {
     @RequestMapping("/items")
     public @ResponseBody ResponseEntity items(@RequestParam int start, @RequestParam int limit, @RequestParam int world) {
 
-        // max 94025
         System.out.println("запрос на парсинг итемов");
         System.out.println("стартовая позиция: " + start);
         System.out.println("лимит: " + limit);

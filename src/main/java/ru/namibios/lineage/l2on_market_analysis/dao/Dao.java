@@ -118,7 +118,6 @@ public class Dao {
 
     private static final String SQL_INSERT_ITEM = "INSERT INTO market_analysis.L2_ITEM VALUES(?,?,?,?,?)";
     public void insertItem(L2onItem l2onItem) {
-
         jdbcTemplate.update(SQL_INSERT_ITEM, l2onItem.getId(), l2onItem.getName(), l2onItem.isPresent(), l2onItem.isStackable(), l2onItem.isEnchantable());
     }
 
