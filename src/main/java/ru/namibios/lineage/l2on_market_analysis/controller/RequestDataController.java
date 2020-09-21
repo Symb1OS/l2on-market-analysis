@@ -30,7 +30,7 @@ public class RequestDataController {
     @Autowired
     private ItemService itemService;
 
-    @Scheduled(fixedDelay = 1000 * 60 * 5)
+    @Scheduled(cron = "${app.cron.market}")
     @RequestMapping(value = "/market")
     public @ResponseBody ResponseEntity market() {
 
