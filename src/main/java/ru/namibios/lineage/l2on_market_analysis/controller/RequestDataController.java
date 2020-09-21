@@ -2,6 +2,7 @@ package ru.namibios.lineage.l2on_market_analysis.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -29,7 +30,7 @@ public class RequestDataController {
     @Autowired
     private ItemService itemService;
 
-//    @Scheduled(fixedDelay = 1000 * 60 * 5)
+    @Scheduled(fixedDelay = 1000 * 60 * 5)
     @RequestMapping(value = "/market")
     public @ResponseBody ResponseEntity market() {
 

@@ -1,0 +1,25 @@
+#!/bin/bash
+
+source .init
+
+if [ ! -d "${PATH_PROJECT}" ]; then
+  mkdir -p "${PATH_PROJECT}"
+  chown :docker "${PATH_PROJECT}"
+fi
+
+if [ ! -d "${PATH_GRAFANA}" ]; then
+  mkdir -p "${PATH_GRAFANA}"
+  echo "Created volume dir: ${PATH_GRAFANA}"
+
+  groupadd grafana -g 472
+  useradd grafana -u 472 -g grafana
+  chmod 770 "${PATH_GRAFANA}"
+  chown grafana.grafana "${PATH_GRAFANA}"
+
+fi
+
+if [ ! -d "${PATH_MYSQL}" ]; then
+  mkdir -p "${PATH_MYSQL}"
+  echo "Created volume dir: ${PATH_MYSQL}"
+  chown :docker "${PATH_MYSQL}"
+fi

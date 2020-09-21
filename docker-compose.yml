@@ -13,6 +13,7 @@ services:
       - MYSQL_ROOT_PASSWORD=pa55word
     volumes:
       - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+      - ~/docker-volume/l2on-market-analysis/mysql:/var/lib/mysql
 
   grafana:
     image: grafana/grafana
@@ -24,7 +25,7 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - /opt/grafana:/var/lib/grafana
+      - ~/docker-volume/l2on-market-analysis/grafana:/var/lib/grafana
 
   l2on-market-analysis:
     build: ./
