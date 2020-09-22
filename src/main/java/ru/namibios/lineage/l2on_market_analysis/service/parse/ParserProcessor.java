@@ -171,7 +171,11 @@ public class ParserProcessor {
         }
 
         else if (val.contains("час")) {
-            instance.add(Calendar.HOUR, -1);
+            if (val.startsWith("21")) {
+                instance.add(Calendar.HOUR, -21);
+            } else {
+                instance.add(Calendar.HOUR, -1);
+            }
         }
 
         else if (val.contains("вчера")) {
