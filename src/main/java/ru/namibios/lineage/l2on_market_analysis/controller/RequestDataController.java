@@ -15,6 +15,8 @@ import ru.namibios.lineage.l2on_market_analysis.service.MarketService;
 import ru.namibios.lineage.l2on_market_analysis.service.RequestService;
 import ru.namibios.lineage.l2on_market_analysis.service.parse.ParserProcessor;
 
+import java.sql.Timestamp;
+import java.util.Date;
 import java.util.List;
 
 @Controller
@@ -34,7 +36,8 @@ public class RequestDataController {
     @RequestMapping(value = "/market")
     public @ResponseBody ResponseEntity market() {
 
-        System.out.println("запрашиваем рыночную стоимость всех известных итемов..");
+        Timestamp requestTime = new Timestamp(new Date().getTime());
+        System.out.println(requestTime + " | запрашиваем рыночную стоимость всех известных итемов..");
 
         var requests = requestService.getRequest();
 
@@ -46,7 +49,7 @@ public class RequestDataController {
 
         List<L2onMarketItem> raw = marketService.getMarketItems(requests, l2onItems);
 
-        marketService.saveMarketItems(raw);
+        marketService.saveMarketItems(raw, requestTime);
 
         System.out.println("Обработано запросов " + raw.size());
 

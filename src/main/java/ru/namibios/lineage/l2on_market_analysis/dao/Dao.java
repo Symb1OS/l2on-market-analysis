@@ -10,6 +10,7 @@ import ru.namibios.lineage.l2on_market_analysis.model.Request;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -39,7 +40,7 @@ public class Dao {
     }
 
     private static final String SQL_INSERT_MARKET_ITEMS = "INSERT INTO market_analysis.L2_MARKET_ITEM VALUES(DEFAULT,?,?,?,?,?,?,?)";
-    public void insertMarketItems(List<L2onMarketItem> items) {
+    public void insertMarketItems(List<L2onMarketItem> items, Timestamp requestTime) {
 
         for (L2onMarketItem item : items) {
 
@@ -52,7 +53,7 @@ public class Dao {
 
                     preparedStatement.setInt(1, item.getId());
                     preparedStatement.setInt(2, item.getWorld());
-                    preparedStatement.setTimestamp(3, item.getRequestTime());
+                    preparedStatement.setTimestamp(3, requestTime);
                     preparedStatement.setString(4, "S");
                     preparedStatement.setLong(5, data.getPrice());
 
@@ -87,7 +88,7 @@ public class Dao {
 
                     preparedStatement.setInt(1, item.getId());
                     preparedStatement.setInt(2, item.getWorld());
-                    preparedStatement.setTimestamp(3, item.getRequestTime());
+                    preparedStatement.setTimestamp(3, requestTime);
                     preparedStatement.setString(4, "B");
                     preparedStatement.setLong(5, data.getPrice());
 

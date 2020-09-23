@@ -11,7 +11,6 @@ import java.sql.Timestamp;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -31,15 +30,12 @@ public class ParserProcessor {
 
         L2onMarketItem l2on = new L2onMarketItem();
 
-        Timestamp timestamp = new Timestamp(new Date().getTime());
-
         try {
 
             L2onParser parser = new L2onParser(request, L2onParser.Type.MARKET);
 
             l2on.setId(request.getEntity());
             l2on.setWorld(request.getWorld());
-            l2on.setRequestTime(timestamp);
             l2on.setL2onItem(l2onItem);
 
             System.out.println("парсим цены на продажу..");

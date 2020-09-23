@@ -8,6 +8,7 @@ import ru.namibios.lineage.l2on_market_analysis.model.L2onMarketItem;
 import ru.namibios.lineage.l2on_market_analysis.model.Request;
 import ru.namibios.lineage.l2on_market_analysis.service.parse.ParserProcessor;
 
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,11 +43,11 @@ public class MarketService {
         return list;
     }
 
-    public void saveMarketItems(List<L2onMarketItem> items) {
+    public void saveMarketItems(List<L2onMarketItem> items, Timestamp requestTime) {
 
         System.out.println("сохраняю данные..");
 
-        dao.insertMarketItems(items);
+        dao.insertMarketItems(items, requestTime);
 
     }
 }
