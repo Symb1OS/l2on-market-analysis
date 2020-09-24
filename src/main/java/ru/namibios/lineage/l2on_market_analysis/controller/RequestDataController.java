@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onItem;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onMarketItem;
 import ru.namibios.lineage.l2on_market_analysis.model.Request;
+import ru.namibios.lineage.l2on_market_analysis.service.FunpayService;
 import ru.namibios.lineage.l2on_market_analysis.service.ItemService;
 import ru.namibios.lineage.l2on_market_analysis.service.MarketService;
 import ru.namibios.lineage.l2on_market_analysis.service.RequestService;
@@ -31,6 +32,27 @@ public class RequestDataController {
 
     @Autowired
     private ItemService itemService;
+
+    @Autowired
+    private FunpayService funpayService;
+
+    @Scheduled(cron = "${app.cron.funpay}")
+    @RequestMapping(value = "/funpay")
+    public @ResponseBody ResponseEntity funpay() {
+
+        Timestamp requestTime = new Timestamp(new Date().getTime());
+        System.out.println(requestTime + " | запрашиваем стоимость адены funpay..");
+
+        var items = funpayService.parseItems();
+        if (items == null) {
+            System.err.println("Что-то пошло не так");
+            return ResponseEntity.ok("Что-то пошло не так");
+        }
+
+        funpayService.saveItems(items, requestTime);
+
+        return ResponseEntity.ok("Обработано запросов " + items.size());
+    }
 
     @Scheduled(cron = "${app.cron.market}")
     @RequestMapping(value = "/market")

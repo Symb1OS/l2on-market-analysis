@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import ru.namibios.lineage.l2on_market_analysis.model.Funpay;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onItem;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onMarketItem;
 import ru.namibios.lineage.l2on_market_analysis.model.Request;
@@ -143,4 +144,31 @@ public class Dao {
         }, id.toArray());
     }
 
+    private static final String SQL_INSERT_FUNPAY_ITEMS = "INSERT INTO market_analysis.FUNPAY values (DEFAULT, ?, ?, ?, ?, ?, ?)";
+    public void insertItem(List<Funpay> list, final Timestamp requestTime) {
+        var code = jdbcTemplate.batchUpdate(SQL_INSERT_FUNPAY_ITEMS, new BatchPreparedStatementSetter() {
+
+            @Override
+            public void setValues(PreparedStatement preparedStatement, int i) throws SQLException {
+                var funpay = list.get(i);
+
+                preparedStatement.setString(1, funpay.getServer());
+                preparedStatement.setString(2, funpay.getName());
+                preparedStatement.setBoolean(3, funpay.isOnline());
+                preparedStatement.setLong(4, funpay.getAmount());
+                preparedStatement.setDouble(5, funpay.getPrice());
+                preparedStatement.setTimestamp(6, requestTime);
+            }
+
+            @Override
+            public int getBatchSize() {
+                return list.size();
+            }
+
+        });
+
+        var ok = Arrays.stream(code).filter(value -> value == 1).count();
+        System.out.println("Funpay | добавлено " + ok + " из " + list.size());
+
+    }
 }
