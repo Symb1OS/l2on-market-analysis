@@ -14,8 +14,6 @@ services:
     volumes:
       - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf
       - ~/docker-volume/l2on-market-analysis/mysql:/var/lib/mysql
-      - /etc/timezone:/etc/timezone:ro
-      - /etc/localtime:/etc/localtime:ro
 
   grafana:
     image: grafana/grafana
@@ -28,8 +26,6 @@ services:
       - "3000:3000"
     volumes:
       - ~/docker-volume/l2on-market-analysis/grafana:/var/lib/grafana
-      - /etc/timezone:/etc/timezone:ro
-      - /etc/localtime:/etc/localtime:ro
 
   l2on-market-analysis:
     build: ./
@@ -40,6 +36,3 @@ services:
       - db
     ports:
       - "8080:8080"
-    volumes:
-      - /etc/timezone:/etc/timezone:ro
-      - /etc/localtime:/etc/localtime:ro

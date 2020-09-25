@@ -13,8 +13,7 @@ public class FunpayParser {
 
     private Document doc;
 
-    public FunpayParser() throws IOException {
-        String url = "https://funpay.ru/chips/111/";
+    public FunpayParser(String url) throws IOException {
         doc = Jsoup.connect(url).get();
     }
 
