@@ -2,6 +2,9 @@
 
 source .init
 
+rm -r ${PATH_GRAFANA}
+rm -r ${PATH_MYSQL}
+
 if [ ! -d "${PATH_PROJECT}" ]; then
   mkdir -p "${PATH_PROJECT}"
   chown :docker "${PATH_PROJECT}"
