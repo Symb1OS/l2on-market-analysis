@@ -4,6 +4,8 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ru.namibios.lineage.l2on_market_analysis.model.Request;
 
 import java.io.IOException;
@@ -13,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 public class L2onParser {
+
+    private static final Logger LOG = LoggerFactory.getLogger(L2onParser.class);
 
     enum Type {
 
@@ -47,9 +51,13 @@ public class L2onParser {
 
         var list = new ArrayList<Map<String, String>>();
 
-        var sell = doc.body().getElementById(id);
+        var element = doc.body().getElementById(id);
+        if (element == null) {
+            LOG.error("Block " + element + "is null");
+            return list;
+        }
 
-        var table = sell.select("table").get(0);
+        var table = element.select("table").get(0);
 
         var rows = table.select("tr");
         for (Element row : rows) {

@@ -1,5 +1,7 @@
 package ru.namibios.lineage.l2on_market_analysis.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -24,6 +26,8 @@ import java.util.List;
 @RequestMapping("/l2on")
 public class RequestDataController {
 
+    private static final Logger LOG = LoggerFactory.getLogger(RequestDataController.class);
+
     @Autowired
     private RequestService requestService;
 
@@ -41,11 +45,11 @@ public class RequestDataController {
     public @ResponseBody ResponseEntity funpay() {
 
         Timestamp requestTime = new Timestamp(new Date().getTime());
-        System.out.println(requestTime + " | запрашиваем стоимость адены funpay..");
+        LOG.info("запрашиваем стоимость адены funpay..");
 
         var items = funpayService.parseItems();
         if (items == null) {
-            System.err.println("Что-то пошло не так");
+            LOG.error("Что-то пошло не так");
             return ResponseEntity.ok("Что-то пошло не так");
         }
 
@@ -59,7 +63,7 @@ public class RequestDataController {
     public @ResponseBody ResponseEntity market() {
 
         Timestamp requestTime = new Timestamp(new Date().getTime());
-        System.out.println(requestTime + " | запрашиваем рыночную стоимость всех известных итемов..");
+        LOG.info("запрашиваем рыночную стоимость всех известных итемов..");
 
         var requests = requestService.getRequest();
 
@@ -73,7 +77,7 @@ public class RequestDataController {
 
         marketService.saveMarketItems(raw, requestTime);
 
-        System.out.println("Обработано запросов " + raw.size());
+        LOG.info("Обработано запросов " + raw.size());
 
         return ResponseEntity.ok("Обработано запросов " + raw.size());
     }
@@ -81,10 +85,10 @@ public class RequestDataController {
     @RequestMapping("/items")
     public @ResponseBody ResponseEntity items(@RequestParam int start, @RequestParam int limit, @RequestParam int world) {
 
-        System.out.println("запрос на парсинг итемов");
-        System.out.println("стартовая позиция: " + start);
-        System.out.println("лимит: " + limit);
-        System.out.println("поиск по миру: " + world);
+        LOG.info("запрос на парсинг итемов");
+        LOG.info("стартовая позиция: " + start);
+        LOG.info("лимит: " + limit);
+        LOG.info("поиск по миру: " + world);
 
         ParserProcessor parserService = new ParserProcessor();
 
@@ -98,14 +102,42 @@ public class RequestDataController {
                 itemService.saveItem(l2onItem);
 
             } catch (Exception e) {
-                System.err.println(e.getMessage());
+                LOG.error(e.getMessage());
             }
 
-            System.out.println(String.format("обработано: %s/%s", index, limit));
+            LOG.info(String.format("обработано: %s/%s", index, limit));
 
         }
 
         return ResponseEntity.ok().build();
+    }
+
+    @RequestMapping("/request")
+    public @ResponseBody ResponseEntity requst(@RequestParam int item, @RequestParam int world) {
+
+        var request = new Request(item, world);
+        LOG.info("Запрос на отслеживание предмета " + request);
+
+        var items = itemService.getItems(List.of(request));
+        if (items.isEmpty()) {
+            LOG.info("Нет данных о предмете");
+            return ResponseEntity.ok("Нет данных о предмете");
+        }
+
+        var l2onItem = items.get(0);
+        if (!l2onItem.isPresent()) {
+            LOG.info("По данному предмету отсутвуют торги / требуется обновить список предметов");
+            return ResponseEntity.ok("По данному предмету отсутвуют торги / требуется обновить список предметов");
+        }
+
+        var added = requestService.add(request);
+        if (!added) {
+            return ResponseEntity.ok("Предмет не добавлен");
+        }
+
+        LOG.info("Предмет добавлен в отслеживаемые");
+        return ResponseEntity.ok("Предмет добавлен в отслеживаемые");
+
     }
 
 }

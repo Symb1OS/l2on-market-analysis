@@ -1,5 +1,7 @@
 package ru.namibios.lineage.l2on_market_analysis.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,8 @@ import java.util.List;
 
 @Service
 public class FunpayService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(FunpayService.class);
 
     @Autowired
     private Dao dao;
@@ -33,7 +37,7 @@ public class FunpayService {
             }
 
         } catch (IOException e) {
-            System.err.println(e.getMessage());
+            LOG.error(e.getMessage());
         }
 
         return list;

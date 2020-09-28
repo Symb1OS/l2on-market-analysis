@@ -1,5 +1,7 @@
 package ru.namibios.lineage.l2on_market_analysis.dao;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -19,6 +21,8 @@ import java.util.stream.Collectors;
 
 @Repository
 public class Dao {
+
+    private static final Logger LOG = LoggerFactory.getLogger(Dao.class);
 
     public static final String FORMAT_LOG = "id=%s, type=%s сохранено %s из %s";
 
@@ -77,7 +81,7 @@ public class Dao {
                     .filter(value -> value == 1)
                     .count();
 
-            System.out.println(String.format(FORMAT_LOG, item.getId(), "Sale", ok, sale.size()));
+            LOG.info(String.format(FORMAT_LOG, item.getId(), "Sale", ok, sale.size()));
 
             var buy = item.getBuy();
             code = jdbcTemplate.batchUpdate(SQL_INSERT_MARKET_ITEMS, new BatchPreparedStatementSetter() {
@@ -113,7 +117,7 @@ public class Dao {
                     .filter(value -> value == 1)
                     .count();
 
-            System.out.println(String.format(FORMAT_LOG, item.getId(), "Buy", ok, sale.size()));
+            LOG.info(String.format(FORMAT_LOG, item.getId(), "Buy", ok, sale.size()));
         }
 
     }
@@ -168,7 +172,13 @@ public class Dao {
         });
 
         var ok = Arrays.stream(code).filter(value -> value == 1).count();
-        System.out.println("Funpay | добавлено " + ok + " из " + list.size());
+        LOG.info("Funpay | добавлено " + ok + " из " + list.size());
 
     }
+
+    private static final String SQL_INSERT_REQUEST = "INSERT INTO market_analysis.REQUEST VALUES(DEFAULT,?,?)";
+    public void insertRequest(Request request) {
+        jdbcTemplate.update(SQL_INSERT_REQUEST, request.getEntity(), request.getWorld());
+    }
+
 }

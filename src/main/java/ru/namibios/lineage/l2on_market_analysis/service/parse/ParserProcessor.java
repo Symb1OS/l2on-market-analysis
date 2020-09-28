@@ -1,5 +1,7 @@
 package ru.namibios.lineage.l2on_market_analysis.service.parse;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ru.namibios.lineage.l2on_market_analysis.model.Data;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onItem;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onMarketItem;
@@ -15,6 +17,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ParserProcessor {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ParserProcessor.class);
 
     private L2onParser.Extractor<Map<String, String>> marketExtractor = element -> {
         var map = new HashMap<String, String>();
@@ -38,14 +42,14 @@ public class ParserProcessor {
             l2on.setWorld(request.getWorld());
             l2on.setL2onItem(l2onItem);
 
-            System.out.println("парсим цены на продажу..");
+            LOG.info("парсим цены на продажу..");
             var groupSell = parser.getTable("group_sell", marketExtractor);
             for (Map<String, String> saleItem : groupSell) {
                 Data data = getData(l2on.getL2onItem().isStackable(), saleItem);
                 l2on.addSale(data);
             }
 
-            System.out.println("парсим цены на покупку..");
+            LOG.info("парсим цены на покупку..");
             var groupBuy = parser.getTable("group_buy", marketExtractor);
             for (Map<String, String> buyItem :groupBuy) {
                 Data data = getData(l2on.getL2onItem().isStackable(), buyItem);
@@ -200,7 +204,7 @@ public class ParserProcessor {
                     instance.set(Calendar.YEAR, year);
 
                 } catch (ParseException e) {
-                    System.err.println(e.getMessage());
+                    LOG.error(e.getMessage());
                 }
 
             } else {
@@ -212,7 +216,7 @@ public class ParserProcessor {
                     instance.setTime(df.parse(val));
 
                 } catch (ParseException e) {
-                    System.err.println(e.getMessage());
+                    LOG.error(e.getMessage());
                 }
             }
 
