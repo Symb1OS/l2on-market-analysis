@@ -53,7 +53,7 @@ public class L2onParser {
 
         var element = doc.body().getElementById(id);
         if (element == null) {
-            LOG.error("Block " + element + "is null");
+            LOG.error(id + " отсутвует");
             return list;
         }
 

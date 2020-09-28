@@ -44,6 +44,9 @@ public class ParserProcessor {
 
             LOG.info("парсим цены на продажу..");
             var groupSell = parser.getTable("group_sell", marketExtractor);
+            if (groupSell.isEmpty()) {
+                LOG.error(request.toString() + " отсутсвуют цены на продажу");
+            }
             for (Map<String, String> saleItem : groupSell) {
                 Data data = getData(l2on.getL2onItem().isStackable(), saleItem);
                 l2on.addSale(data);
@@ -51,13 +54,16 @@ public class ParserProcessor {
 
             LOG.info("парсим цены на покупку..");
             var groupBuy = parser.getTable("group_buy", marketExtractor);
+            if (groupBuy.isEmpty()) {
+                LOG.error(request.toString() + " отсутсвуют цены на покупку");
+            }
             for (Map<String, String> buyItem :groupBuy) {
                 Data data = getData(l2on.getL2onItem().isStackable(), buyItem);
                 l2on.addBuy(data);
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
         }
 
         return l2on;
@@ -98,9 +104,14 @@ public class ParserProcessor {
 
         Data data = new Data();
         if (isStackable) {
-
             data.setPrice(parsePrice(price));
             data.setTime(parseTime(time));
+
+            // на новых серверах у стакаемых предметов отсутвует количество
+            if (mod.isEmpty()) {
+                mod = "1";
+            }
+
             data.setCount(parseCount(mod));
 
         } else {

@@ -117,7 +117,7 @@ public class Dao {
                     .filter(value -> value == 1)
                     .count();
 
-            LOG.info(String.format(FORMAT_LOG, item.getId(), "Buy", ok, sale.size()));
+            LOG.info(String.format(FORMAT_LOG, item.getId(), "Buy", ok, buy.size()));
         }
 
     }
