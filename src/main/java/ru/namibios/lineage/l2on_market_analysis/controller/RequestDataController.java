@@ -65,7 +65,7 @@ public class RequestDataController {
         Timestamp requestTime = new Timestamp(new Date().getTime());
         LOG.info("запрашиваем рыночную стоимость всех известных итемов..");
 
-        var requests = requestService.getRequest();
+        var requests = requestService.getRequestByType();
 
         if (requests.size() == 0) {
             ResponseEntity.ok("Запросы отсутсвуют");

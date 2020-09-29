@@ -14,9 +14,7 @@ import ru.namibios.lineage.l2on_market_analysis.model.Request;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Timestamp;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Repository
@@ -24,10 +22,71 @@ public class Dao {
 
     private static final Logger LOG = LoggerFactory.getLogger(Dao.class);
 
-    public static final String FORMAT_LOG = "id=%s, type=%s сохранено %s из %s";
+    public static final String FORMAT_LOG = "id=%s, world=%s, type=%s сохранено %s из %s";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    private static final String SQL_REQUESTS_BY_TYPE = "" +
+            " select " +
+            " r.L2_ITEM_ID," +
+            " r.WORLD_ID," +
+            " t.TYPE," +
+            " t.LAST" +
+            " from market_analysis.REQUEST r" +
+            " left join (" +
+            " select L2_ITEM_ID, WORLD_ID, TYPE, MAX(TIME) AS LAST FROM market_analysis.L2_MARKET_ITEM " +
+            " group by L2_ITEM_ID, TYPE, WORLD_ID) t on r.L2_ITEM_ID = t.L2_ITEM_ID and r.WORLD_ID = t.WORLD_ID" +
+            " order by L2_ITEM_ID, WORLD_ID";
+    public List<Request> getRequestByType() {
+
+        return jdbcTemplate.query(SQL_REQUESTS_BY_TYPE, resultSet -> {
+
+            List<Request> list = new ArrayList<>();
+
+            int id = -1;
+            int lastId = -1;
+            int world = -1;
+            int lastWorld = -1;
+
+            Request request = null;
+
+            while (resultSet.next()) {
+
+                id = resultSet.getInt("L2_ITEM_ID");
+                world = resultSet.getInt("WORLD_ID");
+                var type = resultSet.getString("TYPE");
+                var time = resultSet.getTimestamp("LAST");
+
+                if (id != lastId || world != lastWorld) {
+
+                    if (request != null) {
+                        list.add(request);
+                    }
+
+                    request = new Request(id, world);
+                }
+
+                if (type != null) {
+
+                    switch (type) {
+                        case "B": request.setLastBuy(time); break;
+                        case "S": request.setLastSale(time); break;
+                        default:
+                            System.err.println("шота не так");
+                    }
+
+                }
+
+                lastId = id;
+                lastWorld = world;
+
+            }
+
+            return list;
+        });
+
+    }
 
     private static final String SQL_REQUESTS = "select * from market_analysis.REQUEST";
     public List<Request> getRequests() {
@@ -81,7 +140,7 @@ public class Dao {
                     .filter(value -> value == 1)
                     .count();
 
-            LOG.info(String.format(FORMAT_LOG, item.getId(), "Sale", ok, sale.size()));
+            LOG.info(String.format(FORMAT_LOG, item.getId(), item.getWorld(), "Sale", ok, sale.size()));
 
             var buy = item.getBuy();
             code = jdbcTemplate.batchUpdate(SQL_INSERT_MARKET_ITEMS, new BatchPreparedStatementSetter() {
@@ -117,7 +176,7 @@ public class Dao {
                     .filter(value -> value == 1)
                     .count();
 
-            LOG.info(String.format(FORMAT_LOG, item.getId(), "Buy", ok, buy.size()));
+            LOG.info(String.format(FORMAT_LOG, item.getId(), item.getWorld(), "Buy", ok, buy.size()));
         }
 
     }
@@ -179,6 +238,11 @@ public class Dao {
     private static final String SQL_INSERT_REQUEST = "INSERT INTO market_analysis.REQUEST VALUES(DEFAULT,?,?)";
     public void insertRequest(Request request) {
         jdbcTemplate.update(SQL_INSERT_REQUEST, request.getEntity(), request.getWorld());
+    }
+
+    private static final String SQL_GET_LAST_MARKET_ITEMS = "select L2_ITEM_ID, WORLD_ID, TYPE, MAX(TIME) from market_analysis.L2_MARKET_ITEM group by L2_ITEM_ID, WORLD_ID, TYPE";
+    public List<Map<String, Object>> getLastMarketItems() {
+        return jdbcTemplate.queryForList(SQL_GET_LAST_MARKET_ITEMS);
     }
 
 }

@@ -38,8 +38,15 @@ public class MarketService {
                         continue;
                     }
 
-                    var marketItem = parserService.mapMarketItem(request, l2onItem);
-                    list.add(marketItem);
+                    try {
+
+                        var marketItem = parserService.mapMarketItem(request, l2onItem);
+                        list.add(marketItem);
+
+                    } catch (Exception e) {
+                        LOG.error(e.getMessage());
+                    }
+
                 }
             }
         }

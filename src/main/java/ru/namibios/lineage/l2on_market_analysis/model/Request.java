@@ -1,5 +1,7 @@
 package ru.namibios.lineage.l2on_market_analysis.model;
 
+import java.sql.Timestamp;
+
 public class Request {
 
     public Request() {
@@ -18,6 +20,10 @@ public class Request {
 
     private int world;
 
+    private Timestamp lastSale;
+
+    private Timestamp lastBuy;
+
     public int getEntity() {
         return entity;
     }
@@ -34,12 +40,29 @@ public class Request {
         this.world = world;
     }
 
+    public Timestamp getLastSale() {
+        return lastSale;
+    }
+
+    public void setLastSale(Timestamp lastSale) {
+        this.lastSale = lastSale;
+    }
+
+    public Timestamp getLastBuy() {
+        return lastBuy;
+    }
+
+    public void setLastBuy(Timestamp lastBuy) {
+        this.lastBuy = lastBuy;
+    }
+
     @Override
     public String toString() {
         return "Request{" +
                 "entity=" + entity +
                 ", world=" + world +
+                ", lastSale=" + lastSale +
+                ", lastBuy=" + lastBuy +
                 '}';
     }
-
 }

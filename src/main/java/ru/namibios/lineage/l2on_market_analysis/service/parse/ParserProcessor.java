@@ -1,5 +1,6 @@
 package ru.namibios.lineage.l2on_market_analysis.service.parse;
 
+import org.jsoup.nodes.Element;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.namibios.lineage.l2on_market_analysis.model.Data;
@@ -25,10 +26,14 @@ public class ParserProcessor {
 
         map.put("price", element.get(1).text());
         map.put("mod", element.size() == 5 ? element.get(2).text() : "");
-        map.put("time", element.size() == 5 ? element.get(3).text() : element.get(2).text());
+        map.put("time", element.size() == 5 ? getOrder(element.get(3)) : getOrder(element.get(2)));
 
         return map;
     };
+
+    private String getOrder(Element element) {
+        return element.attr("order");
+    }
 
     public L2onMarketItem mapMarketItem(Request request, L2onItem l2onItem){
 
@@ -49,7 +54,11 @@ public class ParserProcessor {
             }
             for (Map<String, String> saleItem : groupSell) {
                 Data data = getData(l2on.getL2onItem().isStackable(), saleItem);
-                l2on.addSale(data);
+                if (request.getLastSale() == null) {
+                    l2on.addSale(data);
+                } else if (request.getLastSale().getTime() < data.getTime().getTime()) {
+                    l2on.addSale(data);
+                }
             }
 
             LOG.info("парсим цены на покупку..");
@@ -59,8 +68,13 @@ public class ParserProcessor {
             }
             for (Map<String, String> buyItem :groupBuy) {
                 Data data = getData(l2on.getL2onItem().isStackable(), buyItem);
-                l2on.addBuy(data);
+                if (request.getLastBuy() == null) {
+                    l2on.addBuy(data);
+                } else if (request.getLastBuy().getTime() < data.getTime().getTime()) {
+                    l2on.addBuy(data);
+                }
             }
+
 
         } catch (IOException e) {
             LOG.error(e.getMessage());
@@ -105,7 +119,7 @@ public class ParserProcessor {
         Data data = new Data();
         if (isStackable) {
             data.setPrice(parsePrice(price));
-            data.setTime(parseTime(time));
+            data.setTime(parseTimeOrder(time));
 
             // на новых серверах у стакаемых предметов отсутвует количество
             if (mod.isEmpty()) {
@@ -117,7 +131,7 @@ public class ParserProcessor {
         } else {
 
             data.setPrice(parsePrice(price));
-            data.setTime(parseTime(time));
+            data.setTime(parseTimeOrder(time));
 
             // при скупке не стакающихся предметов столбец отсутвует
             if (!mod.isEmpty()) {
@@ -145,9 +159,13 @@ public class ParserProcessor {
         return Long.parseLong(val.replaceAll("\\s", ""));
     }
 
-
     private int getTimeValue(String val) {
         return  Integer.parseInt(val.replaceAll("\\D", ""));
+    }
+
+    private Timestamp parseTimeOrder(String val) {
+        var l = Long.parseLong(val) * 1000;
+        return new Timestamp(l);
     }
 
     private Timestamp parseTime(String val) {

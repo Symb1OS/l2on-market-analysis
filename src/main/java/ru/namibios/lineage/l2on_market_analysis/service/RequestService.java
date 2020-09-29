@@ -21,6 +21,10 @@ public class RequestService {
         return dao.getRequests();
     }
 
+    public List<Request> getRequestByType() {
+        return dao.getRequestByType();
+    }
+
     public boolean add(Request request) {
 
         try {
