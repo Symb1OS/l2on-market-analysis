@@ -42,7 +42,7 @@ public class RequestDataController {
 
     @Scheduled(cron = "${app.cron.funpay}")
     @RequestMapping(value = "/funpay")
-    public @ResponseBody ResponseEntity funpay() {
+    public @ResponseBody ResponseEntity<String> funpay() {
 
         Timestamp requestTime = new Timestamp(new Date().getTime());
         LOG.info("запрашиваем стоимость адены funpay..");
@@ -60,7 +60,7 @@ public class RequestDataController {
 
     @Scheduled(cron = "${app.cron.market}")
     @RequestMapping(value = "/market")
-    public @ResponseBody ResponseEntity market() {
+    public @ResponseBody ResponseEntity<String> market() {
 
         Timestamp requestTime = new Timestamp(new Date().getTime());
         LOG.info("запрашиваем рыночную стоимость всех известных итемов..");
@@ -83,7 +83,7 @@ public class RequestDataController {
     }
 
     @RequestMapping("/items")
-    public @ResponseBody ResponseEntity items(@RequestParam int start, @RequestParam int limit, @RequestParam int world) {
+    public @ResponseBody ResponseEntity<String> items(@RequestParam int start, @RequestParam int limit, @RequestParam int world) {
 
         LOG.info("запрос на парсинг итемов");
         LOG.info("стартовая позиция: " + start);
@@ -113,7 +113,7 @@ public class RequestDataController {
     }
 
     @RequestMapping("/request")
-    public @ResponseBody ResponseEntity requst(@RequestParam int item, @RequestParam int world) {
+    public @ResponseBody ResponseEntity<String> requst(@RequestParam int item, @RequestParam int world) {
 
         var request = new Request(item, world);
         LOG.info("Запрос на отслеживание предмета " + request);
