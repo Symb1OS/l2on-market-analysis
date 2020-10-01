@@ -35,7 +35,7 @@ public class ParserProcessor {
         return element.attr("order");
     }
 
-    public L2onMarketItem mapMarketItem(Request request, L2onItem l2onItem){
+    public L2onMarketItem mapMarketItem(Request request){
 
         L2onMarketItem l2on = new L2onMarketItem();
 
@@ -45,7 +45,7 @@ public class ParserProcessor {
 
             l2on.setId(request.getEntity());
             l2on.setWorld(request.getWorld());
-            l2on.setL2onItem(l2onItem);
+            l2on.setL2onItem(request.getL2onItem());
 
             LOG.info("парсим цены на продажу..");
             var groupSell = parser.getTable("group_sell", marketExtractor);
@@ -53,7 +53,7 @@ public class ParserProcessor {
                 LOG.error(request.toString() + " отсутсвуют цены на продажу");
             }
             for (Map<String, String> saleItem : groupSell) {
-                Data data = getData(l2on.getL2onItem().isStackable(), saleItem);
+                Data data = getData(request.getL2onItem().isStackable(), saleItem);
                 if (request.getLastSale() == null) {
                     l2on.addSale(data);
                 } else if (request.getLastSale().getTime() < data.getTime().getTime()) {
@@ -67,7 +67,7 @@ public class ParserProcessor {
                 LOG.error(request.toString() + " отсутсвуют цены на покупку");
             }
             for (Map<String, String> buyItem :groupBuy) {
-                Data data = getData(l2on.getL2onItem().isStackable(), buyItem);
+                Data data = getData(request.getL2onItem().isStackable(), buyItem);
                 if (request.getLastBuy() == null) {
                     l2on.addBuy(data);
                 } else if (request.getLastBuy().getTime() < data.getTime().getTime()) {
@@ -104,7 +104,7 @@ public class ParserProcessor {
             return l2onItem;
 
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
         }
 
         return null;

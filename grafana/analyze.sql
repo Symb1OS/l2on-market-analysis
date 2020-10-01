@@ -29,3 +29,23 @@ select n.name, a.* from (
 left join market_analysis.L2_ITEM n on a.L2_ITEM_ID = n.id
 where world_id = 3502  and type = 'S' and cnt > 20
 order by cnt desc;
+
+/* интересные товары за период.
+Предлагаются товары с ценой ниже средней по рынку.
+*/
+SET @from_date := '2020-09-30 00:00:00';
+SET @to_date := '2020-10-02 00:00:00';
+SET @world := 3502;
+
+select  distinct i.NAME, middle.L2_ITEM_ID, middle.WORLD_ID,
+                 --m.L2_ITEM_ID, m.WORLD_ID, m.TYPE,
+                 i.STACKABLE,m.AMOUNT,format(middle.price, 0) as middle_price, format(m.PRICE,0) as PRICE,
+                 (middle.price - m.price) as PROFIT, (middle.price - m.price)/middle.price*100 as percent
+from (
+         select m.L2_ITEM_ID, m.WORLD_ID, avg(price) as price, count(*) as count from market_analysis.L2_MARKET_ITEM m
+         where time between @from_date and @to_date and type = 'S' and world_id = @world
+         group by m.L2_ITEM_ID, m.WORLD_ID
+     ) middle
+         left join market_analysis.L2_MARKET_ITEM m on m.L2_ITEM_ID = middle.L2_ITEM_ID and m.WORLD_ID = middle.WORLD_ID and m.time between @from_date and @to_date and m.type = 'S' and m.price < middle.price and m.world_id = @world
+         left join market_analysis.L2_ITEM i on i.id = m.L2_ITEM_ID
+where m.L2_ITEM_ID is not null

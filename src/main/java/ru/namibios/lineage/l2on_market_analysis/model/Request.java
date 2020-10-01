@@ -24,6 +24,16 @@ public class Request {
 
     private Timestamp lastBuy;
 
+    private L2onItem l2onItem;
+
+    public L2onItem getL2onItem() {
+        return l2onItem;
+    }
+
+    public void setL2onItem(L2onItem l2onItem) {
+        this.l2onItem = l2onItem;
+    }
+
     public int getEntity() {
         return entity;
     }
@@ -56,6 +66,7 @@ public class Request {
         this.lastBuy = lastBuy;
     }
 
+
     @Override
     public String toString() {
         return "Request{" +
@@ -63,6 +74,7 @@ public class Request {
                 ", world=" + world +
                 ", lastSale=" + lastSale +
                 ", lastBuy=" + lastBuy +
+                ", l2onItem=" + l2onItem +
                 '}';
     }
 }

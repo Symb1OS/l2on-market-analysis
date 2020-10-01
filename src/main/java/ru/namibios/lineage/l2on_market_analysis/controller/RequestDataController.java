@@ -9,7 +9,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import ru.namibios.lineage.l2on_market_analysis.model.L2onItem;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onMarketItem;
 import ru.namibios.lineage.l2on_market_analysis.model.Request;
 import ru.namibios.lineage.l2on_market_analysis.service.FunpayService;
@@ -71,9 +70,7 @@ public class RequestDataController {
             ResponseEntity.ok("Запросы отсутсвуют");
         }
 
-        List<L2onItem> l2onItems = itemService.getItems(requests);
-
-        List<L2onMarketItem> raw = marketService.getMarketItems(requests, l2onItems);
+        List<L2onMarketItem> raw = marketService.getMarketItems(requests);
 
         marketService.saveMarketItems(raw, requestTime);
 

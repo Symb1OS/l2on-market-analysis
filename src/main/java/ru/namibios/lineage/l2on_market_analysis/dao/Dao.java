@@ -29,14 +29,19 @@ public class Dao {
 
     private static final String SQL_REQUESTS_BY_TYPE = "" +
             " select " +
-            " r.L2_ITEM_ID," +
+            " r.L2_ITEM_ID, " +
             " r.WORLD_ID," +
             " t.TYPE," +
-            " t.LAST" +
+            " t.LAST," +
+            " i.NAME," +
+            " i.PRESENT," +
+            " i.ENCHANTABLE," +
+            " i.STACKABLE" +
             " from market_analysis.REQUEST r" +
             " left join (" +
             " select L2_ITEM_ID, WORLD_ID, TYPE, MAX(TIME) AS LAST FROM market_analysis.L2_MARKET_ITEM " +
             " group by L2_ITEM_ID, TYPE, WORLD_ID) t on r.L2_ITEM_ID = t.L2_ITEM_ID and r.WORLD_ID = t.WORLD_ID" +
+            " left join market_analysis.L2_ITEM i on i.id = r.L2_ITEM_ID" +
             " order by L2_ITEM_ID, WORLD_ID";
     public List<Request> getRequestByType() {
 
@@ -50,6 +55,7 @@ public class Dao {
             int lastWorld = -1;
 
             Request request = null;
+            L2onItem l2onItem;
 
             while (resultSet.next()) {
 
@@ -58,6 +64,11 @@ public class Dao {
                 var type = resultSet.getString("TYPE");
                 var time = resultSet.getTimestamp("LAST");
 
+                var name = resultSet.getString("NAME");
+                var present = resultSet.getBoolean("PRESENT");
+                var enchantable = resultSet.getBoolean("ENCHANTABLE");
+                var stackable = resultSet.getBoolean("STACKABLE");
+
                 if (id != lastId || world != lastWorld) {
 
                     if (request != null) {
@@ -65,15 +76,23 @@ public class Dao {
                     }
 
                     request = new Request(id, world);
+
+                    l2onItem = new L2onItem();
+                    l2onItem.setId(id);
+                    l2onItem.setName(name);
+                    l2onItem.setPresent(present);
+                    l2onItem.setEnchantable(enchantable);
+                    l2onItem.setStackable(stackable);
+
+                    request.setL2onItem(l2onItem);
                 }
 
                 if (type != null) {
 
                     switch (type) {
-                        case "B": request.setLastBuy(time); break;
-                        case "S": request.setLastSale(time); break;
-                        default:
-                            System.err.println("шота не так");
+                        case "B" -> request.setLastBuy(time);
+                        case "S" -> request.setLastSale(time);
+                        default -> System.err.println("шота не так");
                     }
 
                 }
