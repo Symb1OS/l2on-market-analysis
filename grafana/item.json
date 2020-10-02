@@ -7,7 +7,9 @@
         "enable": true,
         "hide": true,
         "iconColor": "rgba(0, 211, 255, 1)",
+        "limit": 100,
         "name": "Annotations & Alerts",
+        "showIn": 0,
         "type": "dashboard"
       }
     ]
@@ -15,8 +17,8 @@
   "editable": true,
   "gnetId": null,
   "graphTooltip": 0,
-  "id": 3,
-  "iteration": 1600958732098,
+  "id": 2,
+  "iteration": 1601654312049,
   "links": [],
   "panels": [
     {
@@ -171,7 +173,7 @@
       "timeFrom": null,
       "timeRegions": [],
       "timeShift": null,
-      "title": "Price",
+      "title": "Цена",
       "tooltip": {
         "shared": true,
         "sort": 0,
@@ -243,7 +245,7 @@
         "sortBy": [
           {
             "desc": false,
-            "displayName": "PRICE"
+            "displayName": "Price"
           }
         ]
       },
@@ -280,7 +282,7 @@
       ],
       "timeFrom": null,
       "timeShift": null,
-      "title": "Sale",
+      "title": "Продажа",
       "type": "table"
     },
     {
@@ -291,7 +293,7 @@
       "bars": false,
       "dashLength": 10,
       "dashes": false,
-      "datasource": null,
+      "datasource": "MySQL",
       "description": "Количество предложений о продаже, покупке",
       "fieldConfig": {
         "defaults": {
@@ -316,7 +318,7 @@
       "fill": 1,
       "fillGradient": 10,
       "gridPos": {
-        "h": 12,
+        "h": 14,
         "w": 9,
         "x": 6,
         "y": 9
@@ -350,7 +352,7 @@
           "group": [],
           "metricColumn": "none",
           "rawQuery": true,
-          "rawSql": "SELECT\n  date(time) as time,\n  count(*) as sale\nFROM L2_MARKET_ITEM\nWHERE\n  $__timeFilter(TIME) AND\n  L2_ITEM_ID = $items AND\n  WORLD_ID = $server AND\n  TYPE = 'S'\ngroup by date(time)",
+          "rawSql": "select \n UNIX_TIMESTAMP(time) as time,\n count(*) as sale\n from (\nselect \nL2_ITEM_ID,\nWORLD_ID,\nTYPE,\nDATE_ADD(\n        DATE_FORMAT(time, \"%Y-%m-%d %H:00:00\"),\n        INTERVAL IF(MINUTE(time) < 30, 0, 1) HOUR\n    ) AS TIME\nfrom market_analysis.L2_MARKET_ITEM where L2_ITEM_ID = $items and WORLD_ID = $server\n) market\nWHERE\n  L2_ITEM_ID = $items AND\n  WORLD_ID = $server  AND\n  TYPE = 'S'\n group by time",
           "refId": "A",
           "select": [
             [
@@ -362,8 +364,8 @@
               }
             ]
           ],
-          "table": "L2_MARKET_ITEM",
-          "timeColumn": "REQUEST_TIME",
+          "table": "FUNPAY",
+          "timeColumn": "TIME",
           "timeColumnType": "timestamp",
           "where": [
             {
@@ -378,7 +380,7 @@
           "group": [],
           "metricColumn": "none",
           "rawQuery": true,
-          "rawSql": "SELECT\n  date(time) as time,\n  count(*) as buy\nFROM L2_MARKET_ITEM\nWHERE\n  $__timeFilter(TIME) AND\n  L2_ITEM_ID = $items AND\n  WORLD_ID = $server AND\n  TYPE = 'B'\ngroup by date(time)",
+          "rawSql": "select \n UNIX_TIMESTAMP(time) as time,\n count(*) as buy\n from (\nselect \nL2_ITEM_ID,\nWORLD_ID,\nTYPE,\nDATE_ADD(\n        DATE_FORMAT(time, \"%Y-%m-%d %H:00:00\"),\n        INTERVAL IF(MINUTE(time) < 30, 0, 1) HOUR\n    ) AS TIME\nfrom market_analysis.L2_MARKET_ITEM where L2_ITEM_ID = $items and WORLD_ID = $server\n) market\nWHERE\n  L2_ITEM_ID = $items AND\n  WORLD_ID = $server  AND\n  TYPE = 'B'\n group by time",
           "refId": "B",
           "select": [
             [
@@ -390,8 +392,8 @@
               }
             ]
           ],
-          "table": "L2_MARKET_ITEM",
-          "timeColumn": "REQUEST_TIME",
+          "table": "FUNPAY",
+          "timeColumn": "TIME",
           "timeColumnType": "timestamp",
           "where": [
             {
@@ -406,7 +408,7 @@
       "timeFrom": null,
       "timeRegions": [],
       "timeShift": null,
-      "title": "Count by day",
+      "title": "Количество предложений",
       "tooltip": {
         "shared": true,
         "sort": 0,
@@ -464,7 +466,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 6,
+        "h": 7,
         "w": 3,
         "x": 15,
         "y": 9
@@ -514,7 +516,7 @@
       ],
       "timeFrom": null,
       "timeShift": null,
-      "title": "Count",
+      "title": "Количество",
       "type": "gauge"
     },
     {
@@ -537,7 +539,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 6,
+        "h": 7,
         "w": 3,
         "x": 18,
         "y": 9
@@ -587,7 +589,7 @@
       ],
       "timeFrom": null,
       "timeShift": null,
-      "title": "Min",
+      "title": "Минимальная цена",
       "type": "gauge"
     },
     {
@@ -610,7 +612,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 6,
+        "h": 7,
         "w": 3,
         "x": 21,
         "y": 9
@@ -691,226 +693,7 @@
       ],
       "timeFrom": null,
       "timeShift": null,
-      "title": "Max",
-      "type": "gauge"
-    },
-    {
-      "datasource": null,
-      "fieldConfig": {
-        "defaults": {
-          "custom": {},
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#798e0e",
-                "value": null
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 3,
-        "x": 15,
-        "y": 15
-      },
-      "id": 14,
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "count"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true
-      },
-      "pluginVersion": "7.1.5",
-      "targets": [
-        {
-          "format": "time_series",
-          "group": [],
-          "metricColumn": "none",
-          "rawQuery": true,
-          "rawSql": "SELECT\n  TIME AS \"time\",\n  PRICE\nFROM L2_MARKET_ITEM\nWHERE\n  $__timeFilter(TIME) AND\n  L2_ITEM_ID = $items AND\n  WORLD_ID = $server AND\n  TYPE = 'B'\nORDER BY TIME",
-          "refId": "A",
-          "select": [
-            [
-              {
-                "params": [
-                  "ID"
-                ],
-                "type": "column"
-              }
-            ]
-          ],
-          "table": "L2_MARKET_ITEM",
-          "timeColumn": "REQUEST_TIME",
-          "timeColumnType": "timestamp",
-          "where": [
-            {
-              "name": "$__timeFilter",
-              "params": [],
-              "type": "macro"
-            }
-          ]
-        }
-      ],
-      "timeFrom": null,
-      "timeShift": null,
-      "title": "Count",
-      "type": "gauge"
-    },
-    {
-      "datasource": null,
-      "fieldConfig": {
-        "defaults": {
-          "custom": {},
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#798e0e",
-                "value": null
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 3,
-        "x": 18,
-        "y": 15
-      },
-      "id": 10,
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "min"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true
-      },
-      "pluginVersion": "7.1.5",
-      "targets": [
-        {
-          "format": "time_series",
-          "group": [],
-          "metricColumn": "none",
-          "rawQuery": true,
-          "rawSql": "SELECT\n  TIME AS \"time\",\n  PRICE\nFROM L2_MARKET_ITEM\nWHERE\n  $__timeFilter(TIME) AND\n  L2_ITEM_ID = $items AND\n  WORLD_ID = $server AND\n  TYPE = 'B'\nORDER BY TIME",
-          "refId": "A",
-          "select": [
-            [
-              {
-                "params": [
-                  "ID"
-                ],
-                "type": "column"
-              }
-            ]
-          ],
-          "table": "L2_MARKET_ITEM",
-          "timeColumn": "REQUEST_TIME",
-          "timeColumnType": "timestamp",
-          "where": [
-            {
-              "name": "$__timeFilter",
-              "params": [],
-              "type": "macro"
-            }
-          ]
-        }
-      ],
-      "timeFrom": null,
-      "timeShift": null,
-      "title": "Min",
-      "type": "gauge"
-    },
-    {
-      "datasource": null,
-      "fieldConfig": {
-        "defaults": {
-          "custom": {},
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#798e0e",
-                "value": null
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 3,
-        "x": 21,
-        "y": 15
-      },
-      "id": 8,
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "max"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true
-      },
-      "pluginVersion": "7.1.5",
-      "targets": [
-        {
-          "format": "time_series",
-          "group": [],
-          "metricColumn": "none",
-          "rawQuery": true,
-          "rawSql": "SELECT\n  TIME AS \"time\",\n  PRICE\nFROM L2_MARKET_ITEM\nWHERE\n  $__timeFilter(TIME) AND\n  L2_ITEM_ID = $items AND\n  WORLD_ID = $server AND\n  TYPE = 'B'\nORDER BY TIME",
-          "refId": "A",
-          "select": [
-            [
-              {
-                "params": [
-                  "ID"
-                ],
-                "type": "column"
-              }
-            ]
-          ],
-          "table": "L2_MARKET_ITEM",
-          "timeColumn": "REQUEST_TIME",
-          "timeColumnType": "timestamp",
-          "where": [
-            {
-              "name": "$__timeFilter",
-              "params": [],
-              "type": "macro"
-            }
-          ]
-        }
-      ],
-      "timeFrom": null,
-      "timeShift": null,
-      "title": "Max",
+      "title": "Максимальная цена",
       "type": "gauge"
     },
     {
@@ -978,8 +761,227 @@
       ],
       "timeFrom": null,
       "timeShift": null,
-      "title": "Buy",
+      "title": "Покупка",
       "type": "table"
+    },
+    {
+      "datasource": null,
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#798e0e",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 3,
+        "x": 15,
+        "y": 16
+      },
+      "id": 14,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "count"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "pluginVersion": "7.1.5",
+      "targets": [
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  TIME AS \"time\",\n  PRICE\nFROM L2_MARKET_ITEM\nWHERE\n  $__timeFilter(TIME) AND\n  L2_ITEM_ID = $items AND\n  WORLD_ID = $server AND\n  TYPE = 'B'\nORDER BY TIME",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "ID"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "L2_MARKET_ITEM",
+          "timeColumn": "REQUEST_TIME",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "timeFrom": null,
+      "timeShift": null,
+      "title": "Количество",
+      "type": "gauge"
+    },
+    {
+      "datasource": null,
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#798e0e",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 3,
+        "x": 18,
+        "y": 16
+      },
+      "id": 10,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "min"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "pluginVersion": "7.1.5",
+      "targets": [
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  TIME AS \"time\",\n  PRICE\nFROM L2_MARKET_ITEM\nWHERE\n  $__timeFilter(TIME) AND\n  L2_ITEM_ID = $items AND\n  WORLD_ID = $server AND\n  TYPE = 'B'\nORDER BY TIME",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "ID"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "L2_MARKET_ITEM",
+          "timeColumn": "REQUEST_TIME",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "timeFrom": null,
+      "timeShift": null,
+      "title": "Минимальная цена",
+      "type": "gauge"
+    },
+    {
+      "datasource": null,
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#798e0e",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 3,
+        "x": 21,
+        "y": 16
+      },
+      "id": 8,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "max"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "pluginVersion": "7.1.5",
+      "targets": [
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  TIME AS \"time\",\n  PRICE\nFROM L2_MARKET_ITEM\nWHERE\n  $__timeFilter(TIME) AND\n  L2_ITEM_ID = $items AND\n  WORLD_ID = $server AND\n  TYPE = 'B'\nORDER BY TIME",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "ID"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "L2_MARKET_ITEM",
+          "timeColumn": "REQUEST_TIME",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "timeFrom": null,
+      "timeShift": null,
+      "title": "Максимальная цена",
+      "type": "gauge"
     }
   ],
   "refresh": false,
@@ -996,7 +998,7 @@
           "value": "11"
         },
         "datasource": "MySQL",
-        "definition": "select id as __value,  name  as __text from market_analysis.WORLD",
+        "definition": "select id as __value,  name  as __text from market_analysis.WORLD where VERSION_ID = 1",
         "hide": 0,
         "includeAll": false,
         "label": null,
@@ -1005,48 +1007,13 @@
         "options": [
           {
             "selected": false,
-            "text": "Shyeed",
-            "value": "11"
+            "text": "Azure",
+            "value": "3056"
           },
           {
             "selected": false,
-            "text": "Hatos",
-            "value": "12"
-          },
-          {
-            "selected": false,
-            "text": "Elcardia",
-            "value": "27"
-          },
-          {
-            "selected": false,
-            "text": "Blackbird",
-            "value": "45"
-          },
-          {
-            "selected": false,
-            "text": "Frintezza",
-            "value": "1077"
-          },
-          {
-            "selected": false,
-            "text": "Van Halisha",
-            "value": "1078"
-          },
-          {
-            "selected": false,
-            "text": "Gran Kain",
-            "value": "1092"
-          },
-          {
-            "selected": false,
-            "text": "Shillien",
-            "value": "1094"
-          },
-          {
-            "selected": false,
-            "text": "Silver",
-            "value": "3061"
+            "text": "Crimson",
+            "value": "3501"
           },
           {
             "selected": false,
@@ -1055,20 +1022,25 @@
           },
           {
             "selected": false,
-            "text": "Crimson",
-            "value": "3501"
+            "text": "Ginger",
+            "value": "3055"
           },
           {
             "selected": true,
             "text": "Scarlet",
             "value": "3502"
+          },
+          {
+            "selected": false,
+            "text": "Silver",
+            "value": "3061"
           }
         ],
-        "query": "select id as __value,  name  as __text from market_analysis.WORLD",
+        "query": "select id as __value,  name  as __text from market_analysis.WORLD where VERSION_ID = 1",
         "refresh": 0,
         "regex": "",
         "skipUrlSync": false,
-        "sort": 0,
+        "sort": 1,
         "tagValuesQuery": "",
         "tags": [],
         "tagsQuery": "",
@@ -1083,18 +1055,18 @@
           "value": "91031"
         },
         "datasource": "MySQL",
-        "definition": "select r.L2_ITEM_ID as __value, i.name as __text from market_analysis.REQUEST r join market_analysis.L2_ITEM i on r.L2_ITEM_ID = i.id",
+        "definition": "select distinct r.L2_ITEM_ID as __value, i.name as __text from market_analysis.REQUEST r join market_analysis.L2_ITEM i on r.L2_ITEM_ID = i.id",
         "hide": 0,
         "includeAll": false,
         "label": null,
         "multi": false,
         "name": "items",
         "options": [],
-        "query": "select r.L2_ITEM_ID as __value, i.name as __text from market_analysis.REQUEST r join market_analysis.L2_ITEM i on r.L2_ITEM_ID = i.id",
+        "query": "select distinct r.L2_ITEM_ID as __value, i.name as __text from market_analysis.REQUEST r join market_analysis.L2_ITEM i on r.L2_ITEM_ID = i.id",
         "refresh": 1,
         "regex": "",
         "skipUrlSync": false,
-        "sort": 0,
+        "sort": 1,
         "tagValuesQuery": "",
         "tags": [],
         "tagsQuery": "",
@@ -1124,5 +1096,5 @@
   "timezone": "",
   "title": "Item",
   "uid": "_U6AtudMz",
-  "version": 10
+  "version": 8
 }

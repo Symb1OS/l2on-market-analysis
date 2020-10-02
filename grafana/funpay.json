@@ -15,8 +15,8 @@
   "editable": true,
   "gnetId": null,
   "graphTooltip": 0,
-  "id": 7,
-  "iteration": 1600955689819,
+  "id": 1,
+  "iteration": 1601654331395,
   "links": [],
   "panels": [
     {
@@ -725,7 +725,7 @@
       {
         "allValue": null,
         "current": {
-          "selected": true,
+          "selected": false,
           "text": "Azure",
           "value": "3056"
         },
@@ -915,5 +915,5 @@
   "timezone": "",
   "title": "FunPay",
   "uid": "TApeYmFGz",
-  "version": 7
+  "version": 1
 }

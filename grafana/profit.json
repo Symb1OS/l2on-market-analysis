@@ -1,0 +1,315 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 0,
+  "id": 3,
+  "iteration": 1601654354062,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": true,
+      "title": "",
+      "tooltip": "",
+      "type": "link",
+      "url": ""
+    }
+  ],
+  "panels": [
+    {
+      "datasource": "MySQL",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "links": [
+            {
+              "targetBlank": true,
+              "title": "Enchant",
+              "url": "d/KvgQSsKGz/enchant?orgId=1&var-server=$server&var-item=${__series.name}"
+            },
+            {
+              "targetBlank": true,
+              "title": "Item",
+              "url": "d/_U6AtudMz/item?orgId=1&var-server=$server&var-items=${__series.name}"
+            }
+          ],
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 30
+              },
+              {
+                "color": "orange",
+                "value": 60
+              },
+              {
+                "color": "green",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 22,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 2,
+      "links": [],
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true
+      },
+      "pluginVersion": "7.1.5",
+      "repeat": null,
+      "targets": [
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "\nselect time, concat(id), max(percent) as percent from ( \nselect distinct i.id, i.name,current_timestamp as time, round(((middle.price - m.price)/middle.price*100)) as percent\nfrom (\n         select m.L2_ITEM_ID, m.WORLD_ID, avg(price) as price, count(*) as count from market_analysis.L2_MARKET_ITEM m\n         where $__timeFilter(TIME) and type = 'S' and world_id = $server and amount = 0\n         group by m.L2_ITEM_ID, m.WORLD_ID\n     ) middle\n         left join market_analysis.L2_MARKET_ITEM m on m.L2_ITEM_ID = middle.L2_ITEM_ID and m.WORLD_ID = middle.WORLD_ID and $__timeFilter(m.TIME) and m.type = 'S' and m.price < middle.price and m.world_id = $server\n         left join market_analysis.L2_ITEM i on i.id = m.L2_ITEM_ID\nwhere m.L2_ITEM_ID is not null and i.stackable = 0\n) q \ngroup by time, id,name\norder by percent desc\nlimit 30",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "ID"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "FUNPAY",
+          "timeColumn": "TIME",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "timeFrom": null,
+      "timeShift": null,
+      "title": "Снаряжение",
+      "transformations": [],
+      "type": "bargauge"
+    },
+    {
+      "datasource": null,
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "links": [
+            {
+              "targetBlank": true,
+              "title": "Item",
+              "url": "d/_U6AtudMz/item?orgId=1&var-server=$server&var-items=${__series.name}"
+            }
+          ],
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 60
+              },
+              {
+                "color": "#EAB839",
+                "value": 80
+              },
+              {
+                "color": "green",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 22,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 4,
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true
+      },
+      "pluginVersion": "7.1.5",
+      "targets": [
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "\nselect time, concat(id), max(percent) as percent from ( \nselect distinct i.id, i.name,current_timestamp as time, round(((middle.price - m.price)/middle.price*100)) as percent\nfrom (\n         select m.L2_ITEM_ID, m.WORLD_ID, avg(price) as price, count(*) as count from market_analysis.L2_MARKET_ITEM m\n         where $__timeFilter(TIME) and type = 'S' and world_id = $server\n         group by m.L2_ITEM_ID, m.WORLD_ID\n     ) middle\n         left join market_analysis.L2_MARKET_ITEM m on m.L2_ITEM_ID = middle.L2_ITEM_ID and m.WORLD_ID = middle.WORLD_ID and $__timeFilter(m.TIME) and m.type = 'S' and m.price < middle.price and m.world_id = $server\n         left join market_analysis.L2_ITEM i on i.id = m.L2_ITEM_ID\nwhere m.L2_ITEM_ID is not null and i.stackable = 1\n) q \ngroup by time, id,name\norder by percent desc\nlimit 30",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "ID"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "FUNPAY",
+          "timeColumn": "TIME",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "timeFrom": null,
+      "timeShift": null,
+      "title": "Предметы",
+      "type": "bargauge"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 26,
+  "style": "dark",
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "allValue": null,
+        "current": {
+          "selected": true,
+          "text": "Scarlet",
+          "value": "3502"
+        },
+        "datasource": "MySQL",
+        "definition": "select id as __value,  name  as __text from market_analysis.WORLD where VERSION_ID = 1",
+        "hide": 0,
+        "includeAll": false,
+        "label": null,
+        "multi": false,
+        "name": "server",
+        "options": [
+          {
+            "selected": true,
+            "text": "Azure",
+            "value": "3056"
+          },
+          {
+            "selected": false,
+            "text": "Crimson",
+            "value": "3501"
+          },
+          {
+            "selected": false,
+            "text": "Emerald",
+            "value": "3062"
+          },
+          {
+            "selected": false,
+            "text": "Ginger",
+            "value": "3055"
+          },
+          {
+            "selected": false,
+            "text": "Scarlet",
+            "value": "3502"
+          },
+          {
+            "selected": false,
+            "text": "Silver",
+            "value": "3061"
+          }
+        ],
+        "query": "select id as __value,  name  as __text from market_analysis.WORLD where VERSION_ID = 1",
+        "refresh": 0,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "tagValuesQuery": "",
+        "tags": [],
+        "tagsQuery": "",
+        "type": "query",
+        "useTags": false
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "1d"
+    ]
+  },
+  "timezone": "",
+  "title": "Profit",
+  "uid": "X4BEsfFGz",
+  "version": 12
+}
