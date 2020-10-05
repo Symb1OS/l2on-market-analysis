@@ -16,40 +16,31 @@
   "gnetId": null,
   "graphTooltip": 0,
   "id": 3,
-  "iteration": 1601654354062,
-  "links": [
-    {
-      "asDropdown": false,
-      "icon": "dashboard",
-      "includeVars": true,
-      "keepTime": true,
-      "tags": [],
-      "targetBlank": true,
-      "title": "",
-      "tooltip": "",
-      "type": "link",
-      "url": ""
-    }
-  ],
+  "iteration": 1601914351797,
+  "links": [],
   "panels": [
     {
       "datasource": "MySQL",
       "fieldConfig": {
         "defaults": {
-          "custom": {},
+          "custom": {
+            "align": null,
+            "displayMode": "auto"
+          },
           "links": [
             {
               "targetBlank": true,
-              "title": "Enchant",
-              "url": "d/KvgQSsKGz/enchant?orgId=1&var-server=$server&var-item=${__series.name}"
+              "title": "Item",
+              "url": "d/_U6AtudMz/item?orgId=1&var-server=${server}&var-item=${__data.fields[id]}"
             },
             {
               "targetBlank": true,
-              "title": "Item",
-              "url": "d/_U6AtudMz/item?orgId=1&var-server=$server&var-items=${__series.name}"
+              "title": "Enchant",
+              "url": "d/KvgQSsKGz/enchant?orgId=1&var-server=${server}&var-item=${__data.fields[id]}"
             }
           ],
           "mappings": [],
+          "max": 100,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -58,51 +49,65 @@
                 "value": null
               },
               {
-                "color": "#EAB839",
+                "color": "orange",
                 "value": 30
               },
               {
-                "color": "orange",
-                "value": 60
+                "color": "#EAB839",
+                "value": 50
               },
               {
                 "color": "green",
-                "value": 90
+                "value": 80
               }
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "percent"
+            },
+            "properties": [
+              {
+                "id": "custom.displayMode",
+                "value": "gradient-gauge"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "id"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
-        "h": 22,
+        "h": 21,
         "w": 12,
         "x": 0,
         "y": 0
       },
-      "id": 2,
-      "links": [],
+      "id": 6,
       "options": {
-        "displayMode": "gradient",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "mean"
-          ],
-          "fields": "",
-          "values": true
-        },
-        "showUnfilled": true
+        "showHeader": false
       },
       "pluginVersion": "7.1.5",
-      "repeat": null,
       "targets": [
         {
-          "format": "time_series",
+          "format": "table",
           "group": [],
           "metricColumn": "none",
           "rawQuery": true,
-          "rawSql": "\nselect time, concat(id), max(percent) as percent from ( \nselect distinct i.id, i.name,current_timestamp as time, round(((middle.price - m.price)/middle.price*100)) as percent\nfrom (\n         select m.L2_ITEM_ID, m.WORLD_ID, avg(price) as price, count(*) as count from market_analysis.L2_MARKET_ITEM m\n         where $__timeFilter(TIME) and type = 'S' and world_id = $server and amount = 0\n         group by m.L2_ITEM_ID, m.WORLD_ID\n     ) middle\n         left join market_analysis.L2_MARKET_ITEM m on m.L2_ITEM_ID = middle.L2_ITEM_ID and m.WORLD_ID = middle.WORLD_ID and $__timeFilter(m.TIME) and m.type = 'S' and m.price < middle.price and m.world_id = $server\n         left join market_analysis.L2_ITEM i on i.id = m.L2_ITEM_ID\nwhere m.L2_ITEM_ID is not null and i.stackable = 0\n) q \ngroup by time, id,name\norder by percent desc\nlimit 30",
+          "rawSql": "select id,concat(name) as name, max(percent) as percent from ( \nselect distinct i.id, i.name,current_timestamp as time, round(((middle.price - m.price)/middle.price*100)) as percent\nfrom (\n         select m.L2_ITEM_ID, m.WORLD_ID, avg(price) as price, count(*) as count from market_analysis.L2_MARKET_ITEM m\n         where $__timeFilter(TIME) and type = 'S' and world_id = $server and amount = 0\n         group by m.L2_ITEM_ID, m.WORLD_ID\n     ) middle\n         left join market_analysis.L2_MARKET_ITEM m on m.L2_ITEM_ID = middle.L2_ITEM_ID and m.WORLD_ID = middle.WORLD_ID and $__timeFilter(m.TIME) and m.type = 'S' and m.price < middle.price and m.world_id = $server\n         left join market_analysis.L2_ITEM i on i.id = m.L2_ITEM_ID\nwhere m.L2_ITEM_ID is not null and i.stackable = 0\n) q \ngroup by time, id,name\norder by percent desc\nlimit 20",
           "refId": "A",
           "select": [
             [
@@ -129,22 +134,24 @@
       "timeFrom": null,
       "timeShift": null,
       "title": "Снаряжение",
-      "transformations": [],
-      "type": "bargauge"
+      "type": "table"
     },
     {
-      "datasource": null,
+      "datasource": "MySQL",
       "fieldConfig": {
         "defaults": {
-          "custom": {},
+          "custom": {
+            "align": null
+          },
           "links": [
             {
               "targetBlank": true,
               "title": "Item",
-              "url": "d/_U6AtudMz/item?orgId=1&var-server=$server&var-items=${__series.name}"
+              "url": "d/_U6AtudMz/item?orgId=1&var-server=$server&var-item=${__data.fields[id]}&from=${__from}&to=${__to}"
             }
           ],
           "mappings": [],
+          "max": 100,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -154,48 +161,64 @@
               },
               {
                 "color": "orange",
-                "value": 60
+                "value": 30
               },
               {
                 "color": "#EAB839",
-                "value": 80
+                "value": 50
               },
               {
                 "color": "green",
-                "value": 90
+                "value": 80
               }
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "id"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "percent"
+            },
+            "properties": [
+              {
+                "id": "custom.displayMode",
+                "value": "gradient-gauge"
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
-        "h": 22,
+        "h": 21,
         "w": 12,
         "x": 12,
         "y": 0
       },
       "id": 4,
       "options": {
-        "displayMode": "gradient",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "mean"
-          ],
-          "fields": "",
-          "values": true
-        },
-        "showUnfilled": true
+        "showHeader": false
       },
       "pluginVersion": "7.1.5",
       "targets": [
         {
-          "format": "time_series",
+          "format": "table",
           "group": [],
           "metricColumn": "none",
           "rawQuery": true,
-          "rawSql": "\nselect time, concat(id), max(percent) as percent from ( \nselect distinct i.id, i.name,current_timestamp as time, round(((middle.price - m.price)/middle.price*100)) as percent\nfrom (\n         select m.L2_ITEM_ID, m.WORLD_ID, avg(price) as price, count(*) as count from market_analysis.L2_MARKET_ITEM m\n         where $__timeFilter(TIME) and type = 'S' and world_id = $server\n         group by m.L2_ITEM_ID, m.WORLD_ID\n     ) middle\n         left join market_analysis.L2_MARKET_ITEM m on m.L2_ITEM_ID = middle.L2_ITEM_ID and m.WORLD_ID = middle.WORLD_ID and $__timeFilter(m.TIME) and m.type = 'S' and m.price < middle.price and m.world_id = $server\n         left join market_analysis.L2_ITEM i on i.id = m.L2_ITEM_ID\nwhere m.L2_ITEM_ID is not null and i.stackable = 1\n) q \ngroup by time, id,name\norder by percent desc\nlimit 30",
+          "rawSql": "select  id, concat(name) as name, max(percent) as percent from ( \nselect distinct i.id, i.name,current_timestamp as time, round(((middle.price - m.price)/middle.price*100)) as percent\nfrom (\n         select m.L2_ITEM_ID, m.WORLD_ID, avg(price) as price, count(*) as count from market_analysis.L2_MARKET_ITEM m\n         where $__timeFilter(TIME) and type = 'S' and world_id = $server\n         group by m.L2_ITEM_ID, m.WORLD_ID\n     ) middle\n         left join market_analysis.L2_MARKET_ITEM m on m.L2_ITEM_ID = middle.L2_ITEM_ID and m.WORLD_ID = middle.WORLD_ID and $__timeFilter(m.TIME) and m.type = 'S' and m.price < middle.price and m.world_id = $server\n         left join market_analysis.L2_ITEM i on i.id = m.L2_ITEM_ID\nwhere m.L2_ITEM_ID is not null and i.stackable = 1\n) q \ngroup by time, id,name\norder by percent desc\nlimit 20",
           "refId": "A",
           "select": [
             [
@@ -222,10 +245,10 @@
       "timeFrom": null,
       "timeShift": null,
       "title": "Предметы",
-      "type": "bargauge"
+      "type": "table"
     }
   ],
-  "refresh": "1m",
+  "refresh": false,
   "schemaVersion": 26,
   "style": "dark",
   "tags": [],
@@ -247,7 +270,7 @@
         "name": "server",
         "options": [
           {
-            "selected": true,
+            "selected": false,
             "text": "Azure",
             "value": "3056"
           },
@@ -267,7 +290,7 @@
             "value": "3055"
           },
           {
-            "selected": false,
+            "selected": true,
             "text": "Scarlet",
             "value": "3502"
           },
@@ -311,5 +334,5 @@
   "timezone": "",
   "title": "Profit",
   "uid": "X4BEsfFGz",
-  "version": 12
+  "version": 24
 }
