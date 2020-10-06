@@ -83,6 +83,17 @@ public class L2onParser {
         map.put("id", request.getEntity());
         map.put("name", name);
 
+        var item_stats = doc.getElementById("item_stats");
+        if (item_stats != null) {
+            var stats = item_stats.select("span").text();
+            var index = stats.indexOf("Цена продажи в магазин:", 0);
+            if (index != -1) {
+                var substring = stats.substring(index);
+                int shopPrice = Integer.parseInt(substring.replaceAll("\\s", "").replaceAll("\\D", ""));
+                map.put("shop", shopPrice);
+            }
+        }
+
         return map;
     }
 
@@ -132,6 +143,22 @@ public class L2onParser {
 
     interface Extractor<T> {
         T rowMap(Elements col);
+    }
+
+    public static void main(String[] args) throws IOException {
+
+        for (int i = 0; i < 100; i++) {
+
+            var request = new Request(i, 3502);
+
+            L2onParser parser = new L2onParser(request, Type.ITEMS);
+            var item = parser.getItem();
+            System.out.println("item = " + item);
+
+        }
+
+
+
     }
 
 }
