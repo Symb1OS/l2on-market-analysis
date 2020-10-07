@@ -205,6 +205,11 @@ public class Dao {
         jdbcTemplate.update(SQL_INSERT_ITEM, l2onItem.getId(), l2onItem.getName(), l2onItem.isPresent(), l2onItem.isStackable(), l2onItem.isEnchantable());
     }
 
+    private static final String SQL_UPDATE_ITEM = "UPDATE market_analysis.L2_ITEM SET NAME = ?, PRESENT = ?, STACKABLE = ?, ENCHANTABLE = ?, GRADE = ?, CRYSTAL = ?, SHOP = ? WHERE ID = ?";
+    public void updateItem(L2onItem l2onItem) {
+        jdbcTemplate.update(SQL_UPDATE_ITEM, l2onItem.getName(), l2onItem.isPresent(), l2onItem.isStackable(), l2onItem.isEnchantable(), l2onItem.getGrade(), l2onItem.getCrystal(), l2onItem.getShopPrice(), l2onItem.getId());
+    }
+
     private static final String SQL_SELECT_ITEMS = "SELECT * FROM market_analysis.L2_ITEM WHERE ID IN (%s)";
     public List<L2onItem> getItems(List<Request> list) {
 

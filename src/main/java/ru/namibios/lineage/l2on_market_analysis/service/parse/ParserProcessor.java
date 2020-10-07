@@ -21,7 +21,7 @@ public class ParserProcessor {
 
     private static final Logger LOG = LoggerFactory.getLogger(ParserProcessor.class);
 
-    private L2onParser.Extractor<Map<String, String>> marketExtractor = element -> {
+    private final L2onParser.Extractor<Map<String, String>> marketExtractor = element -> {
         var map = new HashMap<String, String>();
 
         map.put("price", element.get(1).text());
@@ -93,6 +93,9 @@ public class ParserProcessor {
             L2onItem l2onItem = new L2onItem();
             l2onItem.setId((Integer) item.get("id"));
             l2onItem.setName((String) item.get("name"));
+            l2onItem.setCrystal((Long) item.get("crystal"));
+            l2onItem.setShopPrice((Long) item.get("shop"));
+            l2onItem.setGrade((String) item.get("grade"));
 
             parser = new L2onParser(request, L2onParser.Type.MARKET);
             var itemProperty = parser.getItemProperty();
@@ -252,6 +255,24 @@ public class ParserProcessor {
         }
 
         return new Timestamp(instance.getTimeInMillis());
+    }
+
+    public static void main(String[] args) {
+
+        ParserProcessor parserProcessor = new ParserProcessor();
+
+        for (int i = 1; i < 100; i++) {
+            if (i != 52) {
+                continue;
+            }
+
+            var request = new Request(i, 3502);
+
+            L2onItem l2onItem = parserProcessor.mapItem(request);
+            System.out.println(l2onItem);
+
+        }
+
     }
 
 }

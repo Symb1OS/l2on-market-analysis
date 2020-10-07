@@ -80,12 +80,13 @@ public class RequestDataController {
     }
 
     @RequestMapping("/items")
-    public @ResponseBody ResponseEntity<String> items(@RequestParam int start, @RequestParam int limit, @RequestParam int world) {
+    public @ResponseBody ResponseEntity<String> items(@RequestParam int start, @RequestParam int limit, @RequestParam int world, @RequestParam(required = false) boolean update) {
 
         LOG.info("запрос на парсинг итемов");
         LOG.info("стартовая позиция: " + start);
         LOG.info("лимит: " + limit);
         LOG.info("поиск по миру: " + world);
+        LOG.info("update: " + update);
 
         ParserProcessor parserService = new ParserProcessor();
 
@@ -96,13 +97,13 @@ public class RequestDataController {
 
             try {
 
-                itemService.saveItem(l2onItem);
+                itemService.saveItem(l2onItem, update);
 
             } catch (Exception e) {
                 LOG.error(e.getMessage());
             }
 
-            LOG.info(String.format("обработано: %s/%s", index, limit));
+            LOG.info(String.format("обрабатывается: %s/%s", index, limit));
 
         }
 

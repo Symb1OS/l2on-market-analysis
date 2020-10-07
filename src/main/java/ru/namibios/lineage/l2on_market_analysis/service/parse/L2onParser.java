@@ -9,10 +9,7 @@ import org.slf4j.LoggerFactory;
 import ru.namibios.lineage.l2on_market_analysis.model.Request;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class L2onParser {
 
@@ -79,19 +76,50 @@ public class L2onParser {
 
         var map = new HashMap<>();
 
-        var name = doc.getElementById("content").select("h1").text();
+        Elements select = doc.getElementById("content").select("h1");
+        String grade = select.select("img").attr("src");
+        if (grade != null && !grade.isEmpty()) {
+            grade = grade.replace("/img/grade/", "").replace(".gif", "");
+            map.put("grade", grade);
+        }
+
         map.put("id", request.getEntity());
-        map.put("name", name);
+        map.put("name", select.text().replace(select.select("sup").text(), "").trim());
 
         var item_stats = doc.getElementById("item_stats");
         if (item_stats != null) {
-            var stats = item_stats.select("span").text();
-            var index = stats.indexOf("Цена продажи в магазин:", 0);
-            if (index != -1) {
-                var substring = stats.substring(index);
-                int shopPrice = Integer.parseInt(substring.replaceAll("\\s", "").replaceAll("\\D", ""));
-                map.put("shop", shopPrice);
+
+            Elements span = item_stats.select("span");
+            String[] statNames = span.text()
+                    .replaceAll("\\d", "")
+                    .replaceAll("\\s", "")
+                    .split(":");
+
+            List<String> statValues = span.select("i").eachText();
+
+            int namesSize = statNames.length;
+            int valuesSize = statValues.size();
+
+            if (namesSize != valuesSize) {
+                LOG.error("Incorrect size" + "statNames.length:" + statNames.length + " | " + "statValues.length:" + statValues.size());
+                return map;
             }
+
+            int index = 0;
+            while (index < namesSize) {
+                String statName = statNames[index];
+
+                if (statName.equals("Кристаллов")) {
+                    map.put("crystal", Long.parseLong(statValues.get(index).replaceAll("\\s", "")));
+                }
+
+                if (statName.equals("Ценапродаживмагазин")) {
+                    map.put("shop", Long.parseLong(statValues.get(index).replaceAll("\\s", "")));
+                }
+
+                index++;
+            }
+
         }
 
         return map;
@@ -147,7 +175,12 @@ public class L2onParser {
 
     public static void main(String[] args) throws IOException {
 
-        for (int i = 0; i < 100; i++) {
+        Set<String> general = new HashSet<>();
+
+        for (int i = 1; i < 500; i++) {
+//            if (i != 96) {
+//                continue;
+//            }
 
             var request = new Request(i, 3502);
 
@@ -157,7 +190,7 @@ public class L2onParser {
 
         }
 
-
+        System.out.println(general);
 
     }
 

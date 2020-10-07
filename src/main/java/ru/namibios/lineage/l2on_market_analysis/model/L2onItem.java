@@ -12,6 +12,20 @@ public class L2onItem {
 
     private boolean enchantable;
 
+    private String grade;
+
+    private Long crystal;
+
+    private Long shopPrice;
+
+    public String getGrade() {
+        return grade;
+    }
+
+    public void setGrade(String grade) {
+        this.grade = grade;
+    }
+
     public int getId() {
         return id;
     }
@@ -52,6 +66,22 @@ public class L2onItem {
         this.enchantable = enchantable;
     }
 
+    public Long getCrystal() {
+        return crystal;
+    }
+
+    public void setCrystal(Long crystal) {
+        this.crystal = crystal;
+    }
+
+    public Long getShopPrice() {
+        return shopPrice;
+    }
+
+    public void setShopPrice(Long shopPrice) {
+        this.shopPrice = shopPrice;
+    }
+
     @Override
     public String toString() {
         return "L2onItem{" +
@@ -60,6 +90,9 @@ public class L2onItem {
                 ", present=" + present +
                 ", stackable=" + stackable +
                 ", enchantable=" + enchantable +
+                ", grade=" + grade +
+                ", crystal=" + crystal +
+                ", shopPrice=" + shopPrice +
                 '}';
     }
 }

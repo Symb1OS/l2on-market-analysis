@@ -18,8 +18,14 @@ public class ItemService {
         return dao.getItems(list);
     }
 
-    public void saveItem(L2onItem l2onItem) {
-        dao.insertItem(l2onItem);
+    public void saveItem(L2onItem l2onItem, boolean update) {
+
+        if (update) {
+            dao.updateItem(l2onItem);
+        } else {
+            dao.insertItem(l2onItem);
+        }
+
     }
 
 }
