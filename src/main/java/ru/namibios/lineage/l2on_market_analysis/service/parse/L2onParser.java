@@ -9,7 +9,10 @@ import org.slf4j.LoggerFactory;
 import ru.namibios.lineage.l2on_market_analysis.model.Request;
 
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class L2onParser {
 
@@ -171,27 +174,6 @@ public class L2onParser {
 
     interface Extractor<T> {
         T rowMap(Elements col);
-    }
-
-    public static void main(String[] args) throws IOException {
-
-        Set<String> general = new HashSet<>();
-
-        for (int i = 1; i < 500; i++) {
-//            if (i != 96) {
-//                continue;
-//            }
-
-            var request = new Request(i, 3502);
-
-            L2onParser parser = new L2onParser(request, Type.ITEMS);
-            var item = parser.getItem();
-            System.out.println("item = " + item);
-
-        }
-
-        System.out.println(general);
-
     }
 
 }

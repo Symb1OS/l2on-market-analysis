@@ -21,7 +21,7 @@ public class MarketService {
     @Autowired
     private Dao dao;
 
-    private ParserProcessor parserService = new ParserProcessor();
+    private final ParserProcessor parserService = new ParserProcessor();
 
     public List<L2onMarketItem> getMarketItems(List<Request> requests) {
         List<L2onMarketItem> list = new ArrayList<>();

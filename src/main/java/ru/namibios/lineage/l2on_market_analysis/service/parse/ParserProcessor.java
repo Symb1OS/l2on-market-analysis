@@ -257,22 +257,4 @@ public class ParserProcessor {
         return new Timestamp(instance.getTimeInMillis());
     }
 
-    public static void main(String[] args) {
-
-        ParserProcessor parserProcessor = new ParserProcessor();
-
-        for (int i = 1; i < 100; i++) {
-            if (i != 52) {
-                continue;
-            }
-
-            var request = new Request(i, 3502);
-
-            L2onItem l2onItem = parserProcessor.mapItem(request);
-            System.out.println(l2onItem);
-
-        }
-
-    }
-
 }
