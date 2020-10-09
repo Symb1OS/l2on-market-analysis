@@ -48,13 +48,14 @@ public class NotificationService {
             var id = map.get("id");
             var api_key = map.get("API_KEY");
             var name = map.get("NAME");
+            var stackable = (boolean) map.get("STACKABLE");
             var price = map.get("PRICE");
             var amount = map.get("AMOUNT");
             var time = map.get("TIME");
 
             String message = "Предмет: " + name +
                     "%0AЦена: " + price +
-                    "%0AКоличество: " + amount +
+                    (stackable ? "%0AКоличество: " : "%0AЗаточка: %2B") + amount +
                     "%0AДата: " + time;
 
             try {

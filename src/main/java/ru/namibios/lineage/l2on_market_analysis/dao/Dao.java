@@ -292,7 +292,7 @@ public class Dao {
                 }, user, item, server);
     }
     private static final String SQL_GET_NOTIFICATION_REQUESTS = "" +
-            " select n.ID, u.API_KEY, i.NAME, m.PRICE, m.AMOUNT, m.TIME from market_analysis.L2_MARKET_ITEM m" +
+            " select n.ID, i.STACKABLE, u.API_KEY, i.NAME, m.PRICE, m.AMOUNT, m.TIME from market_analysis.L2_MARKET_ITEM m" +
             " left join L2_ITEM i on i.ID = m.L2_ITEM_ID" +
             " inner join market_analysis.NOTIFICATION n on m.L2_ITEM_ID = n.ITEM and m.WORLD_ID = n.WORLD_ID  and m.TIME > n.TIME" +
             " inner join USERS u on u.NAME=n.USER " +
