@@ -6,10 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-import ru.namibios.lineage.l2on_market_analysis.model.Funpay;
-import ru.namibios.lineage.l2on_market_analysis.model.L2onItem;
-import ru.namibios.lineage.l2on_market_analysis.model.L2onMarketItem;
-import ru.namibios.lineage.l2on_market_analysis.model.Request;
+import ru.namibios.lineage.l2on_market_analysis.model.*;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -43,6 +40,7 @@ public class Dao {
             " group by L2_ITEM_ID, TYPE, WORLD_ID) t on r.L2_ITEM_ID = t.L2_ITEM_ID and r.WORLD_ID = t.WORLD_ID" +
             " left join market_analysis.L2_ITEM i on i.id = r.L2_ITEM_ID" +
             " order by L2_ITEM_ID, WORLD_ID";
+
     public List<Request> getRequestByType() {
 
         return jdbcTemplate.query(SQL_REQUESTS_BY_TYPE, resultSet -> {
@@ -108,6 +106,7 @@ public class Dao {
     }
 
     private static final String SQL_REQUESTS = "select * from market_analysis.REQUEST";
+
     public List<Request> getRequests() {
 
         return jdbcTemplate.query(SQL_REQUESTS, (resultSet, i) -> {
@@ -218,20 +217,21 @@ public class Dao {
         return jdbcTemplate.query(
                 String.format(SQL_SELECT_ITEMS, String.join(",", Collections.nCopies(id.size(), "?"))), (resultSet, i) -> {
 
-            L2onItem l2onItem = new L2onItem();
+                    L2onItem l2onItem = new L2onItem();
 
-            l2onItem.setId(resultSet.getInt("ID"));
-            l2onItem.setName(resultSet.getString("NAME"));
-            l2onItem.setPresent(resultSet.getBoolean("PRESENT"));
-            l2onItem.setStackable(resultSet.getBoolean("STACKABLE"));
-            l2onItem.setEnchantable(resultSet.getBoolean("ENCHANTABLE"));
+                    l2onItem.setId(resultSet.getInt("ID"));
+                    l2onItem.setName(resultSet.getString("NAME"));
+                    l2onItem.setPresent(resultSet.getBoolean("PRESENT"));
+                    l2onItem.setStackable(resultSet.getBoolean("STACKABLE"));
+                    l2onItem.setEnchantable(resultSet.getBoolean("ENCHANTABLE"));
 
-            return l2onItem;
+                    return l2onItem;
 
-        }, id.toArray());
+                }, id.toArray());
     }
 
     private static final String SQL_INSERT_FUNPAY_ITEMS = "INSERT INTO market_analysis.FUNPAY values (DEFAULT, ?, ?, ?, ?, ?, ?)";
+
     public void insertItem(List<Funpay> list, final Timestamp requestTime) {
         var code = jdbcTemplate.batchUpdate(SQL_INSERT_FUNPAY_ITEMS, new BatchPreparedStatementSetter() {
 
@@ -269,4 +269,100 @@ public class Dao {
         return jdbcTemplate.queryForList(SQL_GET_LAST_MARKET_ITEMS);
     }
 
+    private static final String SQL_GET_NOTIFICATION_USER =
+            " SELECT n.*, i.NAME as ITEM_NAME, w.NAME as SERVER_NAME  FROM market_analysis.NOTIFICATION n" +
+            " left join market_analysis.L2_ITEM i on i.ID = n.ITEM" +
+            " left join market_analysis.WORLD w on w.ID = n.WORLD_ID where USER = ? and ITEM = ? and WORLD_ID = ?";
+
+    public NotificationRequest getNotification(String user, int item, int server) {
+        return jdbcTemplate.queryForObject(
+                SQL_GET_NOTIFICATION_USER, (resultSet, i) -> {
+
+                    NotificationRequest request = new NotificationRequest();
+                    request.setId(resultSet.getInt("ID"));
+                    request.setUser(resultSet.getString("USER"));
+                    request.setItem(resultSet.getInt("ITEM"));
+                    request.setItemName(resultSet.getString("ITEM_NAME"));
+                    request.setServer(resultSet.getInt("WORLD_ID"));
+                    request.setServerName(resultSet.getString("SERVER_NAME"));
+                    request.setStatus(resultSet.getBoolean("STATUS"));
+                    request.setLast(resultSet.getTimestamp("TIME"));
+
+                    return request;
+                }, user, item, server);
+    }
+    private static final String SQL_GET_NOTIFICATION_REQUESTS = "" +
+            " select n.ID, u.API_KEY, i.NAME, m.PRICE, m.AMOUNT, m.TIME from market_analysis.L2_MARKET_ITEM m" +
+            " left join L2_ITEM i on i.ID = m.L2_ITEM_ID" +
+            " inner join market_analysis.NOTIFICATION n on m.L2_ITEM_ID = n.ITEM and m.WORLD_ID = n.WORLD_ID  and m.TIME > n.TIME" +
+            " inner join USERS u on u.NAME=n.USER " +
+            " where m.TYPE = 'S';";
+
+    public List<Map<String, Object>> getNotificationRequest() {
+        return jdbcTemplate.queryForList(SQL_GET_NOTIFICATION_REQUESTS);
+    }
+
+    private static final String SQL_UPDATE_NOTIFICATION_STAMP = "update market_analysis.NOTIFICATION set TIME = ? where ID = ?";
+
+    public void updateNotificationStamp(Timestamp requestTime, ArrayList<Integer> ids) {
+
+        jdbcTemplate.batchUpdate(SQL_UPDATE_NOTIFICATION_STAMP, new BatchPreparedStatementSetter() {
+
+            @Override
+            public void setValues(PreparedStatement preparedStatement, int i) throws SQLException {
+                var id = ids.get(i);
+
+                preparedStatement.setTimestamp(1, requestTime);
+                preparedStatement.setInt(2, id);
+
+            }
+
+            @Override
+            public int getBatchSize() {
+                return ids.size();
+            }
+
+        });
+    }
+
+    private static final String SQL_INSERT_NOTIFICATION = "INSERT INTO market_analysis.NOTIFICATION VALUES (DEFAULT,?,?,?,?,?)";
+    public void insertNotification(NotificationRequest notificationRequest) {
+        jdbcTemplate.update(SQL_INSERT_NOTIFICATION,
+                notificationRequest.getUser(), notificationRequest.getItem(),
+                notificationRequest.getServer(), notificationRequest.isStatus(), notificationRequest.getLast());
+    }
+
+    private static final String SQL_UPDATE_NOTIFICATION = "update market_analysis.NOTIFICATION set STATUS = ?, TIME = ? where ID = ?";
+    public void updateNotification(NotificationRequest notificationRequest) {
+        jdbcTemplate.update(SQL_UPDATE_NOTIFICATION, notificationRequest.isStatus(), notificationRequest.getLast(), notificationRequest.getId());
+    }
+
+    private static final String SQL_SELECT_USER = "SELECT * FROM market_analysis.USERS WHERE NAME = ?";
+    public List<User> getUser(String name) {
+        return jdbcTemplate.query(SQL_SELECT_USER, (resultSet, i) -> {
+            User user = new User();
+            user.setName(resultSet.getString("NAME"));
+            user.setApiKey(resultSet.getString("API_KEY"));
+            return user;
+        },name);
+
+    }
+
+    private static final String SQL_UPDATE_USER = "UPDATE market_analysis.USERS  SET API_KEY = ? WHERE NAME = ?";
+    public void updateUser(String name, String apiKey) {
+        jdbcTemplate.update(SQL_UPDATE_USER, apiKey, name);
+    }
+
+    public void updateUser(User user) {
+        jdbcTemplate.update(SQL_UPDATE_USER, user.getApiKey(), user.getName());
+    }
+
+    private static final String SQL_INSERT_USER = "INSERT INTO market_analysis.USERS VALUES (?, ?)";
+    public List<User> insertUser(User user) {
+        var update = jdbcTemplate.update(SQL_INSERT_USER, user.getName(), user.getApiKey());
+        if (update == 1) {
+            return getUser(user.getName());
+        }
+        return null;
+    }
 }

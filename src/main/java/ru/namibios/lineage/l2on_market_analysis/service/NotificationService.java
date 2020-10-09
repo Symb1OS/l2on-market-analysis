@@ -1,0 +1,93 @@
+package ru.namibios.lineage.l2on_market_analysis.service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import ru.namibios.lineage.l2on_market_analysis.dao.Dao;
+import ru.namibios.lineage.l2on_market_analysis.model.NotificationRequest;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.sql.Timestamp;
+import java.util.*;
+
+@Service
+public class NotificationService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(NotificationService.class);
+
+    @Autowired
+    private Dao dao;
+
+    public NotificationRequest getNotification(String user, int item, int server) {
+
+        try {
+
+            return dao.getNotification(user, item, server);
+
+        } catch (EmptyResultDataAccessException e) {
+            return new NotificationRequest();
+        }
+
+    }
+
+    public void alarm() {
+
+        Timestamp requestTime = new Timestamp(new Date().getTime());
+
+        var notificationRequest = dao.getNotificationRequest();
+
+        Set<Integer> set = new HashSet<>();
+
+        for (Map<String, Object> map : notificationRequest) {
+
+            var id = map.get("id");
+            var api_key = map.get("API_KEY");
+            var name = map.get("NAME");
+            var price = map.get("PRICE");
+            var amount = map.get("AMOUNT");
+            var time = map.get("TIME");
+
+            String message = "Предмет: " + name +
+                    "%0AЦена: " + price +
+                    "%0AКоличество: " + amount +
+                    "%0AДата: " + time;
+
+            try {
+
+                RestTemplate restTemplate = new RestTemplate();
+                var forEntity = restTemplate.getForEntity(
+                        new URI(String.format("https://alarmerbot.ru/?key=%s&message=%s", api_key, message)
+                                .replaceAll(" ", "%20")), String.class);
+
+                var statusCode = forEntity.getStatusCode();
+                if (statusCode == HttpStatus.OK) {
+                    set.add((Integer) id);
+                }
+
+            } catch (URISyntaxException e) {
+                LOG.error(e.getMessage());
+            }
+
+        }
+
+        dao.updateNotificationStamp(requestTime, new ArrayList<>(set));
+
+    }
+
+    public void saveNotification(NotificationRequest notificationRequest) {
+
+        if (notificationRequest.getId() == null) {
+            LOG.info("INSERT " + notificationRequest);
+            dao.insertNotification(notificationRequest);
+        } else {
+            LOG.info("UPDATE " + notificationRequest);
+            dao.updateNotification(notificationRequest);
+        }
+
+    }
+}

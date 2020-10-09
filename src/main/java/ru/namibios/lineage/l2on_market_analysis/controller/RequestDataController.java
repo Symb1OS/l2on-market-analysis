@@ -111,7 +111,7 @@ public class RequestDataController {
     }
 
     @RequestMapping("/request")
-    public @ResponseBody ResponseEntity<String> requst(@RequestParam int item, @RequestParam int world) {
+    public @ResponseBody ResponseEntity<String> request(@RequestParam int item, @RequestParam int world) {
 
         var request = new Request(item, world);
         LOG.info("Запрос на отслеживание предмета " + request);
