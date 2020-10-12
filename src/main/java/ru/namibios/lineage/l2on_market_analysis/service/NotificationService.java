@@ -23,6 +23,12 @@ public class NotificationService {
     @Autowired
     private Dao dao;
 
+    public List<NotificationRequest> getNotifications(String user) {
+
+        return dao.getNotification(user);
+
+    }
+
     public NotificationRequest getNotification(String user, int item, int server) {
 
         try {

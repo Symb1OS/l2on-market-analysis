@@ -28,6 +28,16 @@ public class NotificationController {
     @Autowired
     private UserService userService;
 
+    @GetMapping(value = "/all")
+    public String notifications(@RequestParam String username, Model model) {
+
+        var notifications = notificationService.getNotifications(username);
+
+        model.addAttribute("notifications", notifications);
+
+        return "notifications";
+    }
+
     @GetMapping("")
     public String notification(@RequestParam String username, @RequestParam int item, @RequestParam int server, Model model) {
 

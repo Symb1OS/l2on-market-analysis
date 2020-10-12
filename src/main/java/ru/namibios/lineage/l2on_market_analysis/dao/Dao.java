@@ -291,6 +291,29 @@ public class Dao {
                     return request;
                 }, user, item, server);
     }
+
+    private static final String SQL_GET_NOTIFICATIONS_USER =
+            " SELECT n.*, i.NAME as ITEM_NAME, w.NAME as SERVER_NAME  FROM market_analysis.NOTIFICATION n" +
+                    " left join market_analysis.L2_ITEM i on i.ID = n.ITEM" +
+                    " left join market_analysis.WORLD w on w.ID = n.WORLD_ID where USER = ?";
+    public List<NotificationRequest> getNotification(String user) {
+        return jdbcTemplate.query(
+                SQL_GET_NOTIFICATIONS_USER, (resultSet, i) -> {
+
+                    NotificationRequest request = new NotificationRequest();
+                    request.setId(resultSet.getInt("ID"));
+                    request.setUser(resultSet.getString("USER"));
+                    request.setItem(resultSet.getInt("ITEM"));
+                    request.setItemName(resultSet.getString("ITEM_NAME"));
+                    request.setServer(resultSet.getInt("WORLD_ID"));
+                    request.setServerName(resultSet.getString("SERVER_NAME"));
+                    request.setStatus(resultSet.getBoolean("STATUS"));
+                    request.setLast(resultSet.getTimestamp("TIME"));
+
+                    return request;
+                }, user);
+    }
+
     private static final String SQL_GET_NOTIFICATION_REQUESTS = "" +
             " select n.ID, i.STACKABLE, u.API_KEY, i.NAME, m.PRICE, m.AMOUNT, m.TIME from market_analysis.L2_MARKET_ITEM m" +
             " left join L2_ITEM i on i.ID = m.L2_ITEM_ID" +
