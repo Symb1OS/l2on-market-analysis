@@ -11,10 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onMarketItem;
 import ru.namibios.lineage.l2on_market_analysis.model.Request;
-import ru.namibios.lineage.l2on_market_analysis.service.FunpayService;
-import ru.namibios.lineage.l2on_market_analysis.service.ItemService;
-import ru.namibios.lineage.l2on_market_analysis.service.MarketService;
-import ru.namibios.lineage.l2on_market_analysis.service.RequestService;
+import ru.namibios.lineage.l2on_market_analysis.service.*;
 import ru.namibios.lineage.l2on_market_analysis.service.parse.ParserProcessor;
 
 import java.sql.Timestamp;
@@ -22,7 +19,6 @@ import java.util.Date;
 import java.util.List;
 
 @Controller
-@RequestMapping("/l2on")
 public class RequestDataController {
 
     private static final Logger LOG = LoggerFactory.getLogger(RequestDataController.class);
@@ -38,6 +34,9 @@ public class RequestDataController {
 
     @Autowired
     private FunpayService funpayService;
+
+    @Autowired
+    private L2CentralService l2CentralService;
 
     @Scheduled(cron = "${app.cron.funpay}")
     @RequestMapping(value = "/funpay")
@@ -58,7 +57,7 @@ public class RequestDataController {
     }
 
     @Scheduled(cron = "${app.cron.market}")
-    @RequestMapping(value = "/market")
+    @RequestMapping(value = "/l2on/market")
     public @ResponseBody ResponseEntity<String> market() {
 
         Timestamp requestTime = new Timestamp(new Date().getTime());
@@ -79,7 +78,7 @@ public class RequestDataController {
         return ResponseEntity.ok("Обработано запросов " + raw.size());
     }
 
-    @RequestMapping("/items")
+    @RequestMapping("/l2on/items")
     public @ResponseBody ResponseEntity<String> items(@RequestParam int start, @RequestParam int limit, @RequestParam int world, @RequestParam(required = false) boolean update) {
 
         LOG.info("запрос на парсинг итемов");
@@ -110,7 +109,7 @@ public class RequestDataController {
         return ResponseEntity.ok().build();
     }
 
-    @RequestMapping("/request")
+    @RequestMapping("/l2on/request")
     public @ResponseBody ResponseEntity<String> request(@RequestParam int item, @RequestParam int world) {
 
         var request = new Request(item, world);
@@ -136,6 +135,14 @@ public class RequestDataController {
         LOG.info("Предмет добавлен в отслеживаемые");
         return ResponseEntity.ok("Предмет добавлен в отслеживаемые");
 
+    }
+
+    @RequestMapping("/l2central")
+    public @ResponseBody String l2central() {
+
+        l2CentralService.parse();
+
+        return "OK";
     }
 
 }

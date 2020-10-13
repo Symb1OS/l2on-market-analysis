@@ -5,11 +5,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 import ru.namibios.lineage.l2on_market_analysis.model.*;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Timestamp;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -209,25 +211,32 @@ public class Dao {
         jdbcTemplate.update(SQL_UPDATE_ITEM, l2onItem.getName(), l2onItem.isPresent(), l2onItem.isStackable(), l2onItem.isEnchantable(), l2onItem.getGrade(), l2onItem.getCrystal(), l2onItem.getShopPrice(), l2onItem.getId());
     }
 
+    private final RowMapper<L2onItem> l2onItemMapper = (resultSet, i) -> {
+        L2onItem l2onItem = new L2onItem();
+
+        l2onItem.setId(resultSet.getInt("ID"));
+        l2onItem.setName(resultSet.getString("NAME"));
+        l2onItem.setGrade(resultSet.getString("GRADE"));
+        l2onItem.setPresent(resultSet.getBoolean("PRESENT"));
+        l2onItem.setStackable(resultSet.getBoolean("STACKABLE"));
+        l2onItem.setEnchantable(resultSet.getBoolean("ENCHANTABLE"));
+
+
+        return l2onItem;
+    };
+
+    private static final String SQL_SELECT_ALL_ITEMS = "SELECT * FROM market_analysis.L2_ITEM";
+    public List<L2onItem> getItems() {
+        return jdbcTemplate.query(SQL_SELECT_ALL_ITEMS, l2onItemMapper);
+    }
+
     private static final String SQL_SELECT_ITEMS = "SELECT * FROM market_analysis.L2_ITEM WHERE ID IN (%s)";
     public List<L2onItem> getItems(List<Request> list) {
 
         var id = list.stream().map(Request::getEntity).collect(Collectors.toList());
 
         return jdbcTemplate.query(
-                String.format(SQL_SELECT_ITEMS, String.join(",", Collections.nCopies(id.size(), "?"))), (resultSet, i) -> {
-
-                    L2onItem l2onItem = new L2onItem();
-
-                    l2onItem.setId(resultSet.getInt("ID"));
-                    l2onItem.setName(resultSet.getString("NAME"));
-                    l2onItem.setPresent(resultSet.getBoolean("PRESENT"));
-                    l2onItem.setStackable(resultSet.getBoolean("STACKABLE"));
-                    l2onItem.setEnchantable(resultSet.getBoolean("ENCHANTABLE"));
-
-                    return l2onItem;
-
-                }, id.toArray());
+                String.format(SQL_SELECT_ITEMS, String.join(",", Collections.nCopies(id.size(), "?"))), l2onItemMapper, id.toArray());
     }
 
     private static final String SQL_INSERT_FUNPAY_ITEMS = "INSERT INTO market_analysis.FUNPAY values (DEFAULT, ?, ?, ?, ?, ?, ?)";
@@ -388,4 +397,39 @@ public class Dao {
         }
         return null;
     }
+
+    private static final String SQL_SAVE_L2CENTRAL_CRY = "INSERT INTO market_analysis.L2CENTRAL_CRY VALUES(DEFAULT, ?,?,?,?)";
+    public void saveL2centralCry(int id, List<Map<String, Object>> crystallization) throws SQLIntegrityConstraintViolationException{
+
+            int[] op = jdbcTemplate.batchUpdate(SQL_SAVE_L2CENTRAL_CRY, new BatchPreparedStatementSetter() {
+                @Override
+                public void setValues(PreparedStatement preparedStatement, int i) throws SQLException {
+                    Map<String, Object> map = crystallization.get(i);
+
+                    preparedStatement.setInt(1, id);
+
+                    String enchant = (String) map.get("enchant");
+                    int cry = Integer.parseInt((String) map.get("cry"));
+                    String broken = (String) map.get("broken");
+
+                    preparedStatement.setInt(2, Integer.parseInt(enchant.replaceAll("\\+", "")));
+                    preparedStatement.setInt(3, cry);
+                    preparedStatement.setInt(4, Integer.parseInt(broken.isEmpty() ? "0" : broken));
+
+                }
+
+                @Override
+                public int getBatchSize() {
+                    return crystallization.size();
+                }
+            });
+
+            long ok = Arrays.stream(op).asLongStream()
+                    .filter(value -> value == 1)
+                    .count();
+
+            LOG.info("сохранено " + ok + "/" + op.length);
+
+    }
+
 }

@@ -14,6 +14,10 @@ public class ItemService {
     @Autowired
     private Dao dao;
 
+    public List<L2onItem> getItems() {
+        return dao.getItems();
+    }
+
     public List<L2onItem> getItems(List<Request> list) {
         return dao.getItems(list);
     }
