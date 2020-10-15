@@ -69,14 +69,4 @@ public class L2centralParser {
         return list;
     }
 
-    public static void main(String[] args) throws IOException {
-
-        L2centralParser l2centralParser = new L2centralParser("Сапоги_Зубея_Магический");
-
-//        l2centralParser.getInfo();
-        List<Map<String, Object>> crystallization = l2centralParser.getCrystallization();
-
-
-    }
-
 }

@@ -1,0 +1,1 @@
+INSERT INTO WORLD VALUES(3054, 'Cherry', 1, 0);
