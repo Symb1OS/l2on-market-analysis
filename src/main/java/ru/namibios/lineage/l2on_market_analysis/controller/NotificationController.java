@@ -93,7 +93,7 @@ public class NotificationController {
 
         LOG.info("Start alarmer..");
 
-        notificationService.alarm();
+        notificationService.send();
 
         return "ok";
 

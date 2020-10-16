@@ -83,10 +83,11 @@
     </fieldset>
 </form>
 
+<h2> <a th:href="@{/notification/all(username=${notificationRequest.getUser()})}">Таблица оповещений</a></h2>
+<p>
 <h2>Где взять API_KEY</h2>
 - Добавить <a href="https://telegram.me/alarmer_bot">бота</a> в контакт-лист; <br>
 - Запросить ключ командой /key ;<br>
 - Вставить полученный ключ.
-
 </body>
 </html>

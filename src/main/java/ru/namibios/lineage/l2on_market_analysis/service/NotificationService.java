@@ -41,7 +41,7 @@ public class NotificationService {
 
     }
 
-    public void alarm() {
+    public void send() {
 
         Timestamp requestTime = new Timestamp(new Date().getTime());
 
@@ -51,18 +51,23 @@ public class NotificationService {
 
         for (Map<String, Object> map : notificationRequest) {
 
+            var user = map.get("USER");
             var id = map.get("id");
             var api_key = map.get("API_KEY");
             var name = map.get("NAME");
+            var server = map.get("SERVER");
             var stackable = (boolean) map.get("STACKABLE");
             var price = map.get("PRICE");
             var amount = map.get("AMOUNT");
-            var time = map.get("TIME");
+            var time = (Timestamp)map.get("TIME");
 
             String message = "Предмет: " + name +
+                    "%0AСервер: " + server +
                     "%0AЦена: " + price +
                     (stackable ? "%0AКоличество: " : "%0AЗаточка: %2B") + amount +
                     "%0AДата: " + time;
+
+            LOG.info("Send notification for " + user + ": " + message);
 
             try {
 
@@ -97,4 +102,5 @@ public class NotificationService {
         }
 
     }
+
 }
