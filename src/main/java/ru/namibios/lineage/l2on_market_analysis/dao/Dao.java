@@ -324,12 +324,13 @@ public class Dao {
     }
 
     private static final String SQL_GET_NOTIFICATION_REQUESTS = "" +
-            " select u.NAME as USER, n.ID, i.STACKABLE, u.API_KEY, i.NAME, w.NAME as SERVER, m.PRICE, m.AMOUNT, m.TIME from market_analysis.L2_MARKET_ITEM m" +
+            " select u.NAME as USER, n.ID, m.L2_ITEM_ID, i.STACKABLE, u.API_KEY, i.NAME, w.ID as WORLD_ID, w.NAME as SERVER, m.PRICE, m.AMOUNT, m.TIME from market_analysis.L2_MARKET_ITEM m" +
             " left join L2_ITEM i on i.ID = m.L2_ITEM_ID" +
             " left join WORLD w on w.ID = m.WORLD_ID " +
             " inner join market_analysis.NOTIFICATION n on m.L2_ITEM_ID = n.ITEM and m.WORLD_ID = n.WORLD_ID  and m.TIME > n.TIME" +
             " inner join USERS u on u.NAME=n.USER " +
-            " where m.TYPE = 'S';";
+            " where m.TYPE = 'S' and n.STATUS = 1" +
+            " order by m.time desc";
 
     public List<Map<String, Object>> getNotificationRequest() {
         return jdbcTemplate.queryForList(SQL_GET_NOTIFICATION_REQUESTS);

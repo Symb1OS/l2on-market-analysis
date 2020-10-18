@@ -16,6 +16,7 @@
         <th scope="col">Item name</th>
         <th scope="col">Server name</th>
         <th scope="col">Time</th>
+        <th scope="col">Status</th>
         <th scope="col">View</th>
     </tr>
     </thead>
@@ -27,6 +28,7 @@
         <td th:text="${notification.getItemName()}"></td>
         <td th:text="${notification.getServerName()}"></td>
         <td th:text="${notification.getLast()}"></td>
+        <td th:text="${notification.isStatus()}"></td>
         <td>
             <a th:href="@{/notification(item=${notification.getItem()}, server=${notification.getServer()}, username=${notification.getUser()})}">редактировать</a>
         </td>
