@@ -25,9 +25,11 @@ public class Security extends WebSecurityConfigurerAdapter {
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-        http
+        http.csrf().disable()
                 .authorizeRequests()
-                .antMatchers("/notification/**").permitAll()
+                .antMatchers("/","/notification/**").permitAll()
+                .antMatchers("/l2on/**").hasAnyRole("ADMIN")
+                .antMatchers("/funpay").hasAnyRole("ADMIN")
                 .anyRequest()
                 .authenticated()
                 .and()

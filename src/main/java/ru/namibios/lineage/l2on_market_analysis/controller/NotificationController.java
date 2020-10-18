@@ -13,7 +13,6 @@ import ru.namibios.lineage.l2on_market_analysis.service.NotificationService;
 import ru.namibios.lineage.l2on_market_analysis.service.UserService;
 
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.sql.Timestamp;
 import java.util.Date;
 
@@ -60,7 +59,7 @@ public class NotificationController {
     }
 
     @PostMapping("")
-    public String update(HttpServletRequest request, HttpServletResponse response) {
+    public String update(HttpServletRequest request) {
 
         var notificationId = request.getParameter("notificationId");
         var username = request.getParameter("user");
