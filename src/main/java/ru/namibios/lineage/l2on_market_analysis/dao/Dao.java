@@ -330,7 +330,7 @@ public class Dao {
             " inner join market_analysis.NOTIFICATION n on m.L2_ITEM_ID = n.ITEM and m.WORLD_ID = n.WORLD_ID  and m.TIME > n.TIME" +
             " inner join USERS u on u.NAME=n.USER " +
             " where m.TYPE = 'S' and n.STATUS = 1" +
-            " order by m.time desc";
+            " order by m.time";
 
     public List<Map<String, Object>> getNotificationRequest() {
         return jdbcTemplate.queryForList(SQL_GET_NOTIFICATION_REQUESTS);
