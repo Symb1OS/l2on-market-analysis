@@ -7,6 +7,7 @@ if [ ! -d ~/docker-volume/l2on-market-analysis ]; then
 fi
 
 # Require jdk14
+export JAVA_HOME=/usr/lib/jvm/jdk-14
 ./mvnw clean package
 
 docker-compose -p l2_market up --build -d
