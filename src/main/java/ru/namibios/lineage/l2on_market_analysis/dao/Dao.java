@@ -434,4 +434,33 @@ public class Dao {
 
     }
 
+
+    private static final String SQL_SAVE_L2CENTRAL_ITEM = "INSERT INTO market_analysis.L2CENTRAL_ITEM VALUES(DEFAULT, ?,?,?,?,?)";
+    public void saveL2centralItem(int id, Map<String, Object> info) {
+        jdbcTemplate.update(SQL_SAVE_L2CENTRAL_ITEM, ps -> {
+
+            info.computeIfPresent("Количествокристаллов", Dao::replaceD);
+            info.computeIfPresent("ЦенапродажиNPC", Dao::replaceD);
+            info.computeIfPresent("Базоваяцена", Dao::replaceD);
+
+            String grade = (String) info.get("Ранг");
+            long cry = Long.parseLong((String) info.get("Количествокристаллов"));
+            long npcPrice = Long.parseLong((String) info.get("ЦенапродажиNPC"));
+            long basePrice = Long.parseLong((String) info.get("Базоваяцена"));
+
+            ps.setInt(1, id);
+            ps.setString(2, grade);
+            ps.setLong(3, cry);
+            ps.setLong(4, npcPrice);
+            ps.setLong(5, basePrice);
+
+        });
+    }
+
+    private static Object replaceD(String s, Object o) {
+        String temp = (String) o;
+        temp = temp.replaceAll("\\D", "");
+        return temp;
+    }
+
 }

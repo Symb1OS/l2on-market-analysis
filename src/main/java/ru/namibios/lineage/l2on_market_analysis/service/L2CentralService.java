@@ -8,6 +8,7 @@ import ru.namibios.lineage.l2on_market_analysis.dao.Dao;
 import ru.namibios.lineage.l2on_market_analysis.model.L2onItem;
 import ru.namibios.lineage.l2on_market_analysis.service.parse.L2centralParser;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -36,25 +37,40 @@ public class L2CentralService {
 
             for (L2onItem item : process) {
 
-                try {
+                    String name = item.getName().replaceAll("\\s", "_");
 
-                    if (item.isPresent() && item.isEnchantable()) {
+                    LOG.info("обработка " + item);
+                    L2centralParser parser;
+                    try {
+                        parser = new L2centralParser(name);
+                    } catch (IOException e) {
+                        LOG.error(e.getMessage());
+                        continue;
+                    }
 
-                        String name = item.getName().replaceAll("\\s", "_");
+                    try {
 
-                        LOG.info("обработка " + item);
-                        L2centralParser parser = new L2centralParser(name);
+                        Map<String, Object> info = parser.getInfo();
+                        if (info != null) {
+                            dao.saveL2centralItem(item.getId(), info);
+                        }
+
+                    } catch (Exception e) {
+                        LOG.error(e.getMessage());
+                    }
+
+                    try {
+
                         List<Map<String, Object>> crystallization = parser.getCrystallization();
                         if (crystallization.isEmpty()) {
                             LOG.info("No data: " + item.getId() + "-" + item.getName());
                         } else {
                             dao.saveL2centralCry(item.getId(), crystallization);
                         }
-                    }
 
-                } catch (Exception e) {
-                    LOG.error(e.getMessage());
-                }
+                    } catch (Exception e) {
+                        LOG.error(e.getMessage());
+                    }
 
             }
     }

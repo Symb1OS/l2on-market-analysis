@@ -28,11 +28,16 @@ public class L2centralParser {
         HashMap<String, Object> map = new HashMap<>();
 
         Element briefInfo = doc.body().getElementById("item_brief_info_2");
-        Elements td = briefInfo.select("tr td");
-        for (int i = 1; i < td.size() - 1; i+=2) {
-            Element key = td.get(i);
-            Element value = td.get(i + 1);
-            map.put(key.text(), value.text());
+        Elements tr = briefInfo.select("tr");
+        for (Element element : tr) {
+            if (element.getAllElements().size() != 2) {
+                Elements td = element.select("td");
+                if (td.size() == 2) {
+                    Element key = td.get(0);
+                    Element value = td.get(1);
+                    map.put(key.text().replaceAll("\\s", "").replaceAll(":",""), value.text());
+                }
+            }
         }
 
         return map;
