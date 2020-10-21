@@ -1,3 +1,5 @@
 PATH_PROJECT=~/docker-volume/l2on-market-analysis
 PATH_GRAFANA="$PATH_PROJECT"/grafana
+PATH_GRAFANA_ETC="$PATH_PROJECT"/grafana/etc
+PATH_GRAFANA_LIB="$PATH_PROJECT"/grafana/lib
 PATH_MYSQL="$PATH_PROJECT"/mysql

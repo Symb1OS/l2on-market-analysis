@@ -25,7 +25,8 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ~/docker-volume/l2on-market-analysis/grafana:/var/lib/grafana
+      - ~/docker-volume/l2on-market-analysis/grafana/etc:/etc/grafana
+      - ~/docker-volume/l2on-market-analysis/grafana/lib:/var/lib/grafana
 
   l2on-market-analysis:
     build: ./
